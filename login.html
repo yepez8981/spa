@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in — mkdeluxebeautystudio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<div class="auth-page">
+  <div class="auth-visual">
+    <img src="https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=1200&q=80" alt="Nail studio">
+    <div class="auth-visual-content">
+      <span class="eyebrow" style="color:#f3e8d8">mkdeluxebeautystudio</span>
+      <h2>Your next appointment is waiting.</h2>
+      <p>Sign in to manage your appointments, or create an account to book in seconds.</p>
+    </div>
+  </div>
+
+  <div class="auth-main">
+    <div class="auth-card">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">M</span>
+        <span>
+          <span class="brand-name">mkdeluxebeautystudio</span>
+          <span class="brand-sub">Beauty Studio</span>
+        </span>
+      </a>
+
+      <h1>Welcome back</h1>
+      <p class="sub" id="subtitle">Sign in to your account.</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="setMode('login')">Sign in</button>
+        <button class="auth-tab" id="tabRegister" onclick="setMode('register')">Create account</button>
+      </div>
+
+      <div class="auth-msg" id="msg"></div>
+
+      <form id="authForm" onsubmit="return false">
+        <div id="registerFields" style="display:none">
+          <div class="field">
+            <label for="nombre">Full name</label>
+            <input class="input" id="nombre" autocomplete="name" placeholder="Jane Doe">
+          </div>
+          <div class="field">
+            <label for="telefono">Phone</label>
+            <input class="input" id="telefono" autocomplete="tel" placeholder="(305) 555-0123">
+          </div>
+          <div class="field">
+            <label for="planId">Plan / Suscripción (opcional)</label>
+            <select class="input" id="planId">
+              <option value="">Sin plan por ahora</option>
+            </select>
+            <div class="small muted" id="planHint" style="margin-top:6px">Puedes elegir un plan tipo gym ahora o después.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" id="email" type="email" autocomplete="email" placeholder="you@email.com">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="input" id="password" type="password" autocomplete="current-password" placeholder="Your password">
+        </div>
+
+        <button class="btn btn-gold btn-block" id="submitBtn" onclick="submitAuth()">Sign in</button>
+      </form>
+
+      <p class="small muted" style="margin-top:16px;text-align:center" id="switchHint">
+        New here? <button class="btn-link" onclick="setMode('register')">Create an account</button>
+      </p>
+      <p class="small muted" style="margin-top:8px;text-align:center">
+        <button class="btn-link" onclick="setMode('reset')">Forgot password? Reset with email code</button>
+      </p>
+
+      <div id="resetFields" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid #eee">
+        <div class="field">
+          <label for="resetEmail">Email</label>
+          <input class="input" id="resetEmail" type="email" autocomplete="email" placeholder="you@email.com">
+        </div>
+        <button class="btn btn-soft btn-block" id="sendCodeBtn" onclick="sendResetCode()">Send code</button>
+        <div class="field" style="margin-top:12px">
+          <label for="resetCode">6-digit code</label>
+          <input class="input" id="resetCode" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">
+        </div>
+        <div class="field">
+          <label for="resetNewPass">New password</label>
+          <input class="input" id="resetNewPass" type="password" autocomplete="new-password" placeholder="New password">
+        </div>
+        <button class="btn btn-gold btn-block" onclick="submitReset()">Reset password</button>
+        <p class="small muted" style="margin-top:10px;text-align:center"><button class="btn-link" onclick="setMode('login')">Back to sign in</button></p>
+      </div>
+
+      <a class="auth-back" href="index.html">← Back to website</a>
+    </div>
+  </div>
+</div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/login.js"></script>
+</body>
+</html>
