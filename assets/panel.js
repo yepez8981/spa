@@ -376,7 +376,9 @@ function renderTab(tab) {
     if (tab === 'account') return StaffAccount();
   }
   if (P.role === 'client') {
-    if (tab === 'mybookings') return ClientBookings();
+    if (tab === 'overview' || tab === 'mybookings') return ClientBookings();
+    if (tab === 'new') { window.location.href = 'index.html#book'; return; }
+    if (tab === 'plans') return ClientPlans();
     if (tab === 'account') return ClientAccount();
   }
 }
@@ -1831,11 +1833,51 @@ async function P_changeStaffPassword() {
 /* =========================================================
    CLIENTA
    ========================================================= */
+async function P_syncMyAppointments() {
+  var body =
+    '<p class="small muted" style="margin-bottom:12px">' + tr('If an appointment was created for you at the studio, enter the same email and US phone number used on the appointment to link it to your account.', 'Si te crearon una cita en el estudio, ingresa el mismo correo y número de teléfono de EE.UU. usados en la cita para vincularla a tu cuenta.') + '</p>' +
+    '<div class="field"><label>' + tr('Email','Correo') + '</label><input class="input" id="syncEmail" type="email" value="' + esc(P.user.email || '') + '"></div>' +
+    '<div class="field"><label>' + tr('US phone number','Número de teléfono (EE.UU.)') + '</label><input class="input" id="syncPhone" placeholder="(305) 555-0199" value="' + esc(P.user.telefono || '') + '"></div>';
+  P_modal({
+    title: tr("I don't see my appointments", 'No veo mis citas'),
+    body: body,
+    submit: tr('Sync appointments','Sincronizar citas'),
+    onSubmit: async function(formEl){
+      var email = (formEl.querySelector('#syncEmail') || {}).value || '';
+      var telefono = (formEl.querySelector('#syncPhone') || {}).value || '';
+      var res = await rpc('syncMyAppointments', P.token, { email: email.trim(), telefono: telefono.trim() });
+      P_closeModal();
+      toast(tr('Appointments synced. Updated: ' + (res.updated||0), 'Citas sincronizadas. Actualizadas: ' + (res.updated||0)), 'ok');
+      go('overview');
+    }
+  });
+}
+
+async function ClientPlans() {
+  showLoading();
+  try {
+    var plans = await rpc('listPlans', P.token);
+    var active = (plans || []).filter(function(p){ return p.activo; });
+    viewEl().innerHTML = '<div class="panel"><div class="panel-head"><div><h3>' + tr('Plans & membership','Planes y membresía') + '</h3><div class="sub">' + tr('Your current plan and available options.','Tu plan actual y opciones disponibles.') + '</div></div></div>' +
+      (P.user.plan_nombre ? '<div style="padding:0 0 16px"><span class="badge on">' + tr('Current plan: ','Plan actual: ') + esc(P.user.plan_nombre) + '</span></div>' : '') +
+      '<div class="cards">' + (active.length ? active.map(function(p){
+        return '<div class="plan-card">' +
+          '<div class="name">' + esc(p.nombre) + '</div>' +
+          '<div class="price">' + money(p.precio, P.settings.currency) + '<small> / ' + esc(p.duracion_dias) + ' ' + tr('days','días') + '</small></div>' +
+          '<div class="small muted" style="margin-bottom:10px">' + esc(p.descripcion || '') + '</div>' +
+          '<ul class="plan-list">' + String(p.beneficios||'').split(/\n+/).filter(Boolean).map(function(b){ return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
+        '</div>';
+      }).join('') : '<div class="empty">' + tr('No plans available right now.','No hay planes disponibles por ahora.') + '</div>') + '</div></div>';
+    topActions().innerHTML = '<a class="btn btn-gold" href="index.html#book">' + tr('Book appointment','Reservar cita') + '</a>';
+  } catch (err) { showError(err); }
+}
+
 async function ClientBookings() {
   showLoading();
   try {
     var d = await rpc('getMyAppointments', P.token);
     P.cache.myAppointments = d;
+    topActions().innerHTML = '<button class="btn btn-ghost" onclick="P_syncMyAppointments()">' + tr("I don't see my appointments","No veo mis citas") + '</button><a class="btn btn-gold" href="index.html#book">+ ' + tr('Book appointment','Reservar cita') + '</a>';
 
     var upcoming = d.upcoming.length ? d.upcoming.map(function (a) {
       return '<div class="panel" style="margin-bottom:12px">' +

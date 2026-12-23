@@ -216,30 +216,30 @@
     var cards = '<button type="button" class="choice staff ' + (anySelected ? 'selected' : '') + '" onclick="B_pickStaff(\'any\')">' +
       '<span class="av">★</span><span><b>' + (es?'Cualquier artista disponible':'Any available artist') + '</b><span>' + (es?'Te asignaremos la mejor opción disponible.':'We’ll match you with the best fit.') + '</span></span></button>';
 
-    cards += B.staff.map(function (s) {
+    B.staff.forEach(function (s) {
       var selected = s.id === B.staffId;
-      return '<button type="button" class="choice staff ' + (selected ? 'selected' : '') + '" onclick="B_pickStaff(\'' + s.id + '\')">' +
+      cards += '<button type="button" class="choice staff ' + (selected ? 'selected' : '') + '" onclick="B_pickStaff(\'' + s.id + '\')">' +
         '<span class="av">' + esc(initials(s.nombre)) + '</span>' +
-        '<span><b>' + esc(s.nombre) + '</b><span>' + esc(s.especialidades || 'Nail artist') + '</span></span></button>';
-    }).join('');
+        '<span><b>' + esc(s.nombre) + '</b><span>' + esc(s.especialidades || (es?'Manicurista':'Nail artist')) + '</span></span></button>';
+    });
 
-    return '<h3 class="book-title">Choose your nail artist</h3>' +
-      '<p class="book-desc">Request a specialist or let us pick the first available.</p>' +
+    return '<h3 class="book-title">' + (es?'Elige tu manicurista':'Choose your nail artist') + '</h3>' +
+      '<p class="book-desc">' + (es?'Elige una especialista o deja que asignemos la primera disponible.':'Request a specialist or let us pick the first available.') + '</p>' +
       '<div class="choices">' + cards + '</div>' +
-      '<div class="book-actions"><button class="btn btn-ghost" onclick="B_back()"'+( (window.I18N&&I18N.getLang()==='es') ? 'Atrás':'Back' )+'</button>' +
-      '<button class="btn btn-gold" onclick="B_next()">Continue</button></div>';
+      '<div class="book-actions"><button class="btn btn-ghost" onclick="B_back()">' + (es?'Atrás':'Back') + '</button>' +
+      '<button class="btn btn-gold" onclick="B_next()">' + (es?'Continuar':'Continue') + '</button></div>';
   }
 
   function step3Html() {
+    var es = window.I18N && I18N.getLang()==='es';
     var svc = B_service();
-    return var es = window.I18N && I18N.getLang()==='es';
     return '<h3 class="book-title">' + (es?'Elige fecha y hora':'Pick a date &amp; time') + '</h3>' +
-      '<p class="book-desc">' + esc(svc ? svc.nombre : '') + ' · ' + (svc ? svc.duracion : '') + ' min. Times shown in studio local time.</p>' +
-      '<div class="field"><label for="bookDate">Date</label>' +
+      '<p class="book-desc">' + esc(svc ? svc.nombre : '') + ' · ' + (svc ? svc.duracion : '') + ' ' + (es?'min. Horarios en hora local del estudio.':'min. Times shown in studio local time.') + '</p>' +
+      '<div class="field"><label for="bookDate">' + (es?'Fecha':'Date') + '</label>' +
       '<input type="date" class="input" id="bookDate" min="' + B.minDate + '" max="' + B.maxDate + '" value="' + B.date + '" onchange="B_onDate(this.value)"></div>' +
-      '<div id="slotsBox"><div class="empty">Select a date to see available times.</div></div>' +
-      '<div class="book-actions"><button class="btn btn-ghost" onclick="B_back()"'+( (window.I18N&&I18N.getLang()==='es') ? 'Atrás':'Back' )+'</button>' +
-      '<button class="btn btn-gold" id="step3Next" onclick="B_next()" ' + (B.time ? '' : 'disabled') + >' + (es?'Continuar':'Continue') + '</button></div>';
+      '<div id="slotsBox"><div class="empty">' + (es?'Selecciona una fecha para ver horarios disponibles.':'Select a date to see available times.') + '</div></div>' +
+      '<div class="book-actions"><button class="btn btn-ghost" onclick="B_back()">' + (es?'Atrás':'Back') + '</button>' +
+      '<button class="btn btn-gold" id="step3Next" onclick="B_next()" ' + (B.time ? '' : 'disabled') + '>' + (es?'Continuar':'Continue') + '</button></div>';
   }
 
   function B_renderSlots() {
@@ -291,53 +291,60 @@
   }
 
   function step4Html() {
+    var es = window.I18N && I18N.getLang()==='es';
     var svc = B_service();
-    var summary = '<div class="summary-list">' +
-      '<div class="summary-row"><span>Service</span><b>' + esc(svc ? svc.nombre : '') + '</b></div>' +
-      '<div class="summary-row"><span>Artist</span><b>' + esc(B_staffName()) + '</b></div>' +
-      '<div class="summary-row"><span>Date</span><b>' + fmtDate(B.date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + '</b></div>' +
-      '<div class="summary-row"><span>Time</span><b>' + fmtTime(B.time) + ' · ' + (svc ? svc.duracion : '') + ' min</b></div>' +
-      '<div class="summary-row summary-total"><span>Total</span><b>' + money(svc ? svc.precio : 0, B.settings.currency) + '</b></div>' +
+    var staffName = (B.staffId === 'any')
+      ? (B.staffResolved ? B.staffResolved.name : (es?'Cualquier artista disponible':'Any available artist'))
+      : ((B.staff.filter(function (s) { return s.id === B.staffId; })[0] || {}).nombre || (es?'Cualquier artista disponible':'Any available artist'));
+
+    var summary = '<div class="summary">' +
+      '<div class="srow"><span>' + (es?'Servicio':'Service') + '</span><b>' + esc(svc ? svc.nombre : '') + '</b></div>' +
+      '<div class="srow"><span>' + (es?'Fecha':'Date') + '</span><b>' + esc(fmtDate(B.date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })) + '</b></div>' +
+      '<div class="srow"><span>' + (es?'Hora':'Time') + '</span><b>' + esc(fmtTime(B.time)) + '</b></div>' +
+      '<div class="srow"><span>' + (es?'Artista':'Artist') + '</span><b>' + esc(staffName) + '</b></div>' +
+      '<div class="srow"><span>' + (es?'Duración':'Duration') + '</span><b>' + (svc ? svc.duracion : '') + ' min</b></div>' +
+      '<div class="srow total"><span>Total</span><b>' + money(svc ? svc.precio : 0, B.settings.currency) + '</b></div>' +
     '</div>';
 
     var authBlock = '';
     if (!B.user) {
       authBlock = '<div class="auth-inline">' +
-        '<p class="small" style="margin-bottom:12px"><b>Almost there.</b> Sign in or create an account to confirm your appointment.</p>' +
+        '<p class="small" style="margin-bottom:12px"><b>' + (es?'Ya casi.':'Almost there.') + '</b> ' + (es?'Inicia sesión o crea una cuenta para confirmar tu cita.':'Sign in or create an account to confirm your appointment.') + '</p>' +
         '<div class="auth-tabs">' +
-          '<button type="button" class="auth-tab ' + (B.authMode === 'login' ? 'active' : '') + '" onclick="B_setAuth(\'login\')">Sign in</button>' +
-          '<button type="button" class="auth-tab ' + (B.authMode === 'register' ? 'active' : '') + '" onclick="B_setAuth(\'register\')">Create account</button>' +
+          '<button type="button" class="auth-tab ' + (B.authMode === 'login' ? 'active' : '') + '" onclick="B_setAuth(\'login\')">' + (es?'Iniciar sesión':'Sign in') + '</button>' +
+          '<button type="button" class="auth-tab ' + (B.authMode === 'register' ? 'active' : '') + '" onclick="B_setAuth(\'register\')">' + (es?'Crear cuenta':'Create account') + '</button>' +
         '</div>' +
         '<div id="authForm">' + authFormHtml() + '</div>' +
         '<div class="auth-msg" id="authMsg"></div>' +
       '</div>';
     } else {
-      authBlock = '<p class="small muted" style="margin-bottom:12px">Signed in as <b>' + esc(B.user.nombre) + '</b>.</p>';
+      authBlock = '<p class="small muted" style="margin-bottom:12px">' + (es?'Sesión iniciada como ':'Signed in as ') + '<b>' + esc(B.user.nombre) + '</b>.</p>';
     }
 
-    return (function(){var es=window.I18N&&I18N.getLang()==='es'; return '<h3 class="book-title">'+(es?'Confirma tu cita':'Confirm your appointment')+'</h3>';})() +
-      '<p class="book-desc">Review the details and add any notes for your artist.</p>' +
+    return '<h3 class="book-title">'+(es?'Confirma tu cita':'Confirm your appointment')+'</h3>' +
+      '<p class="book-desc">' + (es?'Revisa los detalles y agrega notas para tu artista.':'Review the details and add any notes for your artist.') + '</p>' +
       summary + authBlock +
-      '<div class="field"><label for="bookNotes">Notes (optional)</label>' +
-      '<textarea class="textarea" id="bookNotes" placeholder="Inspiration, allergies, or anything we should know…">' + esc(B.notes) + '</textarea></div>' +
-      '<div class="book-actions"><button class="btn btn-ghost" onclick="B_back()">Back</button>' +
+      '<div class="field"><label for="bookNotes">' + (es?'Notas (opcional)':'Notes (optional)') + '</label>' +
+      '<textarea class="textarea" id="bookNotes" placeholder="' + (es?'Inspiración, alergias o algo que debamos saber...':'Inspiration, allergies, or anything we should know...') + '">' + esc(B.notes) + '</textarea></div>' +
+      '<div class="book-actions"><button class="btn btn-ghost" onclick="B_back()">' + (es?'Atrás':'Back') + '</button>' +
       '<button class="btn btn-gold" id="confirmBtn" onclick="B_confirm()">' +
-        (B.submitting ? 'Booking…' : (B.user ? ''+((window.I18N&&I18N.getLang()==='es')?'Confirmar cita':'Confirm appointment')+'' : 'Confirm & create account')) +
+        (B.submitting ? (es?'Reservando...':'Booking...') : (B.user ? (es?'Confirmar cita':'Confirm appointment') : (es?'Confirmar y crear cuenta':'Confirm & create account'))) +
       '</button></div>';
   }
 
   function authFormHtml() {
-    var msg = '';
+    var es = window.I18N && I18N.getLang()==='es';
     if (B.authMode === 'register') {
-      return '<div class="field"><label>Full name</label><input class="input" id="authName" autocomplete="name" placeholder="Jane Doe"></div>' +
-        '<div class="field"><label>Phone</label><input class="input" id="authPhone" autocomplete="tel" placeholder="(305) 555-0123"></div>' +
-        '<div class="field"><label>Email</label><input class="input" id="authEmail" type="email" autocomplete="email" placeholder="you@email.com"></div>' +
-        '<div class="field"><label>Password</label><input class="input" id="authPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>' +
-        '<button type="button" class="btn btn-dark btn-block" onclick="B_auth()">Create account &amp; book</button>' + msg;
+      return '<div class="field"><label>' + (es?'Nombre completo':'Full name') + '</label><input class="input" id="authName" autocomplete="name" placeholder="' + (es?'Tu nombre':'Jane Doe') + '"></div>' +
+        '<div class="field"><label>' + (es?'Teléfono (EE.UU.)':'US phone') + '</label><input class="input" id="authPhone" autocomplete="tel" placeholder="(305) 555-0123"></div>' +
+        '<div class="field"><label>' + (es?'Correo':'Email') + '</label><input class="input" id="authEmail" type="email" autocomplete="email" placeholder="you@email.com"></div>' +
+        '<div class="field"><label>' + (es?'Contraseña':'Password') + '</label><input class="input" id="authPassword" type="password" autocomplete="new-password" placeholder="' + (es?'Mínimo 6 caracteres':'At least 6 characters') + '"></div>' +
+        '<p class="small muted" style="margin:8px 0 10px">' + (es?'Al crear la cuenta aceptas los <a href="terms.html" target="_blank">Términos</a> y la <a href="privacy.html" target="_blank">Política de Privacidad</a>.':'By creating an account you agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy Policy</a>.') + '</p>' +
+        '<button type="button" class="btn btn-dark btn-block" onclick="B_auth()">' + (es?'Crear cuenta y reservar':'Create account &amp; book') + '</button>';
     }
-    return '<div class="field"><label>Email</label><input class="input" id="authEmail" type="email" autocomplete="email" placeholder="you@email.com"></div>' +
-      '<div class="field"><label>Password</label><input class="input" id="authPassword" type="password" autocomplete="current-password" placeholder="Your password"></div>' +
-      '<button type="button" class="btn btn-dark btn-block" onclick="B_auth()">Sign in &amp; book</button>';
+    return '<div class="field"><label>' + (es?'Correo':'Email') + '</label><input class="input" id="authEmail" type="email" autocomplete="email" placeholder="you@email.com"></div>' +
+      '<div class="field"><label>' + (es?'Contraseña':'Password') + '</label><input class="input" id="authPassword" type="password" autocomplete="current-password" placeholder="' + (es?'Tu contraseña':'Your password') + '"></div>' +
+      '<button type="button" class="btn btn-dark btn-block" onclick="B_auth()">' + (es?'Iniciar sesión y reservar':'Sign in &amp; book') + '</button>';
   }
 
   function successHtml() {
