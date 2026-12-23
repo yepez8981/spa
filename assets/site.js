@@ -29,6 +29,7 @@
     setTimeout(function () { el.remove(); }, 4200);
   }
 
+  document.addEventListener('langchange', function(){ try{ B_renderStep(); renderPlans && renderPlans(); }catch(e){} });
   async function bootSite() {
     document.getElementById('year').textContent = new Date().getFullYear();
     try {

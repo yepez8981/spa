@@ -12,33 +12,40 @@ var P = {
   filters: {}
 };
 
-var NAVS = {
-  admin: [
-    { id: 'overview', label: 'Resumen', icon: '•' },
-    { id: 'appointments', label: 'Citas', icon: '•' },
-    { id: 'services', label: 'Servicios', icon: '•' },
-    { id: 'plans', label: 'Planes', icon: '•' },
-    { id: 'subscriptions', label: 'Suscripciones', icon: '•' },
-    { id: 'staff', label: 'Manicuristas', icon: '•' },
-    { id: 'schedules', label: 'Horarios', icon: '•' },
-    { id: 'timeoff', label: 'Bloqueos', icon: '•' },
-    { id: 'clients', label: 'Clientas', icon: '•' },
-    { id: 'settings', label: 'Ajustes', icon: '•' },
-    { id: 'account', label: 'Mi cuenta', icon: '•' }
-  ],
-  staff: [
-    { id: 'overview', label: 'Mis citas', icon: '•' },
-    { id: 'clients', label: 'Clientas / Membresías', icon: '•' },
-    { id: 'subscriptions', label: 'Suscripciones', icon: '•' },
-    { id: 'myschedule', label: 'Mi horario', icon: '•' },
-    { id: 'mytimeoff', label: 'Mis bloqueos', icon: '•' },
-    { id: 'account', label: 'Mi cuenta', icon: '•' }
-  ],
-  client: [
-    { id: 'mybookings', label: 'My appointments', icon: '•' },
-    { id: 'account', label: 'My account', icon: '•' }
-  ]
-};
+function esLang(){ return window.I18N && I18N.getLang()==='es'; }
+function tr(en, es){ return esLang() ? es : en; }
+function getNAVS(){
+  var es = esLang();
+  return {
+    admin: [
+      { id: 'overview', label: es?'Resumen':'Overview', icon: '•' },
+      { id: 'appointments', label: es?'Citas':'Appointments', icon: '•' },
+      { id: 'services', label: es?'Servicios':'Services', icon: '•' },
+      { id: 'plans', label: es?'Planes':'Plans', icon: '•' },
+      { id: 'subscriptions', label: es?'Suscripciones':'Subscriptions', icon: '•' },
+      { id: 'staff', label: es?'Manicuristas':'Nail artists', icon: '•' },
+      { id: 'schedules', label: es?'Horarios':'Schedules', icon: '•' },
+      { id: 'timeoff', label: es?'Bloqueos':'Time off', icon: '•' },
+      { id: 'clients', label: es?'Clientas':'Clients', icon: '•' },
+      { id: 'settings', label: es?'Configuración':'Settings', icon: '•' },
+      { id: 'account', label: es?'Mi cuenta':'My account', icon: '•' }
+    ],
+    staff: [
+      { id: 'overview', label: es?'Mis citas':'My appointments', icon: '•' },
+      { id: 'clients', label: es?'Clientas / Membresías':'Clients / Memberships', icon: '•' },
+      { id: 'myschedule', label: es?'Mi horario':'My schedule', icon: '•' },
+      { id: 'mytimeoff', label: es?'Mis bloqueos':'My time off', icon: '•' },
+      { id: 'account', label: es?'Mi cuenta':'My account', icon: '•' }
+    ],
+    client: [
+      { id: 'overview', label: es?'Mis citas':'My appointments', icon: '•' },
+      { id: 'new', label: es?'Reservar cita':'Book appointment', icon: '•' },
+      { id: 'plans', label: es?'Planes y membresía':'Plans & membership', icon: '•' },
+      { id: 'account', label: es?'Mi cuenta':'My account', icon: '•' }
+    ]
+  };
+}
+var NAVS = getNAVS();
 var ROLE_LABEL = { admin: 'Administradora', staff: 'Manicurista', client: 'Client' };
 var STATUS_LABEL = {
   PENDIENTE: 'Pendiente',
@@ -122,7 +129,7 @@ function setBtnBusy(btn, busy, busyText) {
 }
 
 function showLoading() {
-  var txt = P.role === 'client' ? 'Loading…' : 'Cargando…';
+  var txt = tr('Loading…','Cargando…');
   viewEl().innerHTML = '<div class="panel section-loading"><div class="loading"><span class="spinner"></span> ' + txt + '</div></div>';
 }
 
@@ -152,6 +159,19 @@ function pDate(dateStr, opts) {
   var d2 = new Date(raw);
   if (!isNaN(d2.getTime())) return d2.toLocaleDateString('en-US', opts || { month: 'short', day: 'numeric', year: 'numeric' });
   return raw;
+}
+
+function pDateTime(value) {
+  if (!value) return '';
+  var raw = String(value);
+  var m = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+  if (m) {
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 12), Number(m[5] || 0), 0);
+    return d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+  var d2 = new Date(raw);
+  if (isNaN(d2.getTime())) return raw;
+  return d2.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
 function dateOnlyText(v) {
@@ -194,7 +214,7 @@ function P_closeModal() {
   document.getElementById('modalRoot').innerHTML = '';
 }
 
-function P_modal(opts) {
+async function P_modal(opts) {
   var root = document.getElementById('modalRoot');
   root.innerHTML =
     '<div class="modal-backdrop" onclick="if(event.target===this)P_closeModal()">' +
@@ -265,6 +285,9 @@ async function getServiceList() {
 
 /* ---------------- Shell ---------------- */
 
+document.addEventListener('langchange', function(){
+  try{ NAVS = getNAVS(); renderNav(); setView(P.tab || 'overview', false); var t=document.getElementById('logoutBtn'); if(t) t.textContent = tr('Sign out','Salir'); var sl=document.getElementById('siteLink'); if(sl) sl.textContent = tr('Website','Sitio'); }catch(e){}
+});
 async function bootPanel() {
   if (!P.token) { location.replace('login.html'); return; }
   try {
@@ -284,7 +307,7 @@ async function bootPanel() {
       P.today = new Date().toISOString().slice(0, 10);
     }
 
-    var nav = NAVS[P.role] || NAVS.client;
+    NAVS = getNAVS(); var nav = NAVS[P.role] || NAVS.client;
     document.getElementById('sideNav').innerHTML = nav.map(function (item) {
       return '<button class="snav" data-tab="' + item.id + '" onclick="go(\'' + item.id + '\')">' +
         '<span class="ico">' + item.icon + '</span>' + esc(item.label) + '</button>';
@@ -340,7 +363,6 @@ function renderTab(tab) {
   if (P.role === 'staff') {
     if (tab === 'overview') return StaffOverview();
     if (tab === 'clients') return AdminClients();
-    if (tab === 'subscriptions') return AdminSubscriptions();
     if (tab === 'myschedule') return StaffSchedule();
     if (tab === 'mytimeoff') return StaffTimeOff();
     if (tab === 'account') return StaffAccount();
@@ -603,7 +625,7 @@ async function AdminPlans() {
   } catch (err) { showError(err); }
 }
 
-function P_openPlan(id) {
+async function P_openPlan(id) {
   var p = id ? (P.cache.plans || []).find(function (x) { return x.id === id; }) : null;
   var body =
     '<div class="grid-2">' +
@@ -642,14 +664,17 @@ function P_openPlan(id) {
 async function AdminSubscriptions() {
   showLoading();
   try {
+    var reqs = [];
     var list = await rpc('listSubscriptions', P.token);
     var clients = [];
     var plans = [];
-    if (P.role === 'admin' || P.role === 'staff') {
+    if (P.role === 'admin') {
+      reqs = await rpc('listMembershipRequests', P.token).catch(function(){ return []; });
       clients = await rpc('listClients', P.token);
       plans = (await rpc('listPlans', P.token)).filter(function (p) { return p.activo; });
       P.cache.clients = clients;
       P.cache.plans = plans;
+      P.cache.membershipRequests = reqs;
     }
     var rows = list.length ? list.map(function (s) {
       var active = !!s.activa_hoy;
@@ -661,48 +686,93 @@ async function AdminSubscriptions() {
         '<td>' + esc(pDate(dateOnlyText(s.fecha_inicio))) + '</td>' +
         '<td>' + esc(pDate(dateOnlyText(s.fecha_fin))) + '</td>' +
         '<td>' + status + '</td>' +
-        '<td>' + ((P.role === 'admin' || P.role === 'staff') && s.estado === 'ACTIVA' ? '<button class="btn btn-soft btn-sm" onclick="P_cancelSubscription(\'' + esc(s.id) + '\',\'' + esc(s.cliente_id) + '\')">Quitar/Cancelar</button>' : '-') + '</td>' +
+        '<td>' + (P.role === 'admin' && s.estado === 'ACTIVA' ? '<button class="btn btn-soft btn-sm" onclick="P_cancelSubscription(\'' + esc(s.id) + '\',\'' + esc(s.cliente_id) + '\')">Quitar/Cancelar</button>' : '-') + '</td>' +
       '</tr>';
     }).join('') : '<tr><td colspan="7"><div class="empty">No hay suscripciones todavía.</div></td></tr>';
 
-    var form = '';
-    if (P.role === 'admin' || P.role === 'staff') {
-      form = '<div class="panel" style="margin-bottom:16px"><div class="panel-head"><div><h3>Nueva suscripción</h3><div class="sub">Asigna un plan a una clienta (como membresía de gym)</div></div></div>' +
-        '<div class="grid-3">' +
-          '<div class="field"><label>Clienta</label><select class="select" id="subClient"><option value="">Selecciona...</option>' + clients.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.nombre) + ' (' + esc(c.email) + ')</option>'; }).join('') + '</select></div>' +
-          '<div class="field"><label>Plan</label><select class="select" id="subPlan"><option value="">Selecciona...</option>' + plans.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nombre) + ' — ' + money(p.precio, P.settings.currency) + '</option>'; }).join('') + '</select></div>' +
-          '<div class="field"><label>Fecha inicio</label><input class="input" type="date" id="subStart" value="' + esc(P.today || '') + '"></div>' +
-        '</div>' +
-        '<div class="field"><label>Notas</label><input class="input" id="subNotes" placeholder="Opcional"></div>' +
-        '<button class="btn btn-gold" onclick="P_createSubscription()">Asignar suscripción</button>' +
-      '</div>';
+    var reqHtml = '';
+    if (P.role === 'admin') {
+      var pending = (reqs || []).filter(function(r){ return r.estado === 'PENDIENTE'; });
+      var reqRows = pending.length ? pending.map(function(r){
+        return '<tr>' +
+          '<td><span class="strong">' + esc(r.cliente_nombre || '') + '</span><div class="sub">' + esc(r.cliente_email || '') + '</div></td>' +
+          '<td>' + esc(r.plan_nombre || 'Que el admin decida') + '</td>' +
+          '<td>' + esc(r.solicitado_por_nombre || r.solicitado_por || '') + '<div class="sub">' + esc(pDateTime(r.creado)) + '</div></td>' +
+          '<td>' + esc(r.mensaje || '-') + '</td>' +
+          '<td><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+            '<button class="btn btn-gold btn-sm" onclick="P_resolveMembershipRequest(\'' + esc(r.id) + '\')">Cargar membresía</button>' +
+            '<button class="btn btn-soft btn-sm" onclick="P_dismissMembershipRequest(\'' + esc(r.id) + '\')">Descartar</button>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('') : '<tr><td colspan="5"><div class="empty">No hay solicitudes pendientes.</div></td></tr>';
+      reqHtml = '<div class="panel" style="margin-bottom:16px"><div class="panel-head"><div><h3>Solicitudes de manicuristas</h3><div class="sub">Las manicuristas pueden solicitar que cargues una membresía; solo el admin puede aprobarla.</div></div></div>' +
+        '<div class="table-wrap"><table class="tbl"><thead><tr><th>Clienta</th><th>Plan solicitado</th><th>Solicitado por</th><th>Mensaje</th><th>Acción</th></tr></thead><tbody>' + reqRows + '</tbody></table></div></div>';
     }
 
-    viewEl().innerHTML = form + '<div class="panel">' +
-      '<div class="panel-head"><div><h3>Suscripciones</h3><div class="sub">' + list.length + ' registro(s). Una membresía vencida no cuenta como activa.</div></div></div>' +
+    var form = '';
+    if (P.role === 'admin') {
+      form = '<div class="panel" style="margin-bottom:16px"><div class="panel-head"><div><h3>Nueva suscripción</h3><div class="sub">Asigna un plan a una clienta (solo admin).</div></div></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">' +
+          '<div class="field"><label>Clienta</label><select class="select" id="subClient">' + clients.filter(function(c){return c.activo;}).map(function(c){ return '<option value="' + esc(c.id) + '">' + esc(c.nombre) + ' (' + esc(c.email) + ')</option>'; }).join('') + '</select></div>' +
+          '<div class="field"><label>Plan</label><select class="select" id="subPlan">' + plans.map(function(p){ return '<option value="' + esc(p.id) + '">' + esc(p.nombre) + ' - ' + money(p.precio, P.settings.currency) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="field"><label>Notas</label><input class="input" id="subNotes" placeholder="Opcional"></div>' +
+        '</div>' +
+        '<button class="btn btn-gold" onclick="P_createSubscription()">Asignar membresía</button></div>';
+    }
+
+    viewEl().innerHTML = reqHtml + form +
+      '<div class="panel"><div class="panel-head"><div><h3>Suscripciones</h3><div class="sub">Historial y estado de membresías. La clienta se considera activa solo si el plan está vigente.</div></div></div>' +
       '<div class="table-wrap"><table class="tbl"><thead><tr><th>Clienta</th><th>Plan</th><th>Precio</th><th>Inicio</th><th>Vence</th><th>Estado</th><th>Acción</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
-  } catch (err) { showError(err); }
+  } catch (err) { P_handleErr(err); }
 }
 
-async function P_createSubscription() {
-  var clienteId = document.getElementById('subClient').value;
-  var planId = document.getElementById('subPlan').value;
-  var start = document.getElementById('subStart').value;
-  var notes = document.getElementById('subNotes').value;
-  if (!clienteId || !planId) { toast('Selecciona clienta y plan.', 'error'); return; }
+async function P_resolveMembershipRequest(requestId) {
+  var req = (P.cache.membershipRequests || []).filter(function(r){ return r.id === requestId; })[0];
+  if (!req) { toast('Solicitud no encontrada.', 'error'); return; }
   try {
-    await rpc('createSubscription', P.token, { cliente_id: clienteId, plan_id: planId, fecha_inicio: start, notas: notes });
-    toast('Suscripción asignada.', 'ok');
+    var plans = P.cache.plans && P.cache.plans.length ? P.cache.plans : (await rpc('listPlans', P.token)).filter(function(p){ return p.activo; });
+    var body = '<div class="field"><label>Clienta</label><input class="input" value="' + esc(req.cliente_nombre || '') + '" disabled></div>' +
+      '<div class="field"><label>Plan a cargar</label><select class="select" id="resolveReqPlan">' +
+      plans.map(function(p){ return '<option value="' + esc(p.id) + '"' + (req.plan_id===p.id?' selected':'') + '>' + esc(p.nombre) + ' - ' + money(p.precio, P.settings.currency) + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div class="field"><label>Nota (opcional)</label><textarea class="textarea" id="resolveReqNote" placeholder="Opcional"></textarea></div>';
+    P_modal({
+      title: 'Cargar membresía solicitada',
+      body: body,
+      okText: 'Cargar membresía',
+      onOk: async function(){
+        await rpc('resolveMembershipRequest', P.token, {
+          request_id: requestId,
+          action: 'resolve',
+          plan_id: document.getElementById('resolveReqPlan').value,
+          nota_admin: document.getElementById('resolveReqNote').value
+        });
+        toast('Membresía cargada.', 'ok');
+        P_closeModal();
+        AdminSubscriptions();
+      }
+    });
+  } catch (err) { P_handleErr(err); }
+}
+
+async function P_dismissMembershipRequest(requestId) {
+  var ok = await askConfirm('La solicitud se marcará como descartada.', { title:'Descartar solicitud', okText:'Descartar', danger:true });
+  if (!ok) return;
+  try {
+    await rpc('resolveMembershipRequest', P.token, { request_id: requestId, action: 'dismiss' });
+    toast('Solicitud descartada.', 'ok');
     AdminSubscriptions();
   } catch (err) { P_handleErr(err); }
 }
 
-async function P_cancelSubscription(subscriptionId, clientId) {
-  var ok = await askConfirm('La clienta quedará sin plan activo. Esta acción se puede corregir asignando un nuevo plan.', { title: 'Quitar membresía', okText: 'Sí, quitar', cancelText: 'Volver', danger: true });
-  if (!ok) return;
+async function P_createSubscription() {
+  var clienteId = (document.getElementById('subClient') || {}).value || '';
+  var planId = (document.getElementById('subPlan') || {}).value || '';
+  var notas = (document.getElementById('subNotes') || {}).value || '';
+  if (!clienteId || !planId) { toast('Selecciona clienta y plan.', 'error'); return; }
   try {
-    await rpc('cancelSubscription', P.token, { subscription_id: subscriptionId, cliente_id: clientId, motivo: 'Cancelada desde panel' });
-    toast('Membresía cancelada.', 'ok');
+    await rpc('createSubscription', P.token, { cliente_id: clienteId, plan_id: planId, notas: notas });
+    toast('Membresía asignada.', 'ok');
     AdminSubscriptions();
   } catch (err) { P_handleErr(err); }
 }
@@ -738,7 +808,7 @@ async function AdminServices() {
   } catch (err) { showError(err); }
 }
 
-function P_openService(id) {
+async function P_openService(id) {
   var s = id ? (P.cache.services || []).filter(function (x) { return x.id === id; })[0] : null;
   var body =
     '<div class="grid-2">' +
@@ -792,6 +862,26 @@ async function P_toggleService(id) {
   } catch (err) { P_handleErr(err); }
 }
 
+async function AdminAccount() {
+  viewEl().innerHTML =
+    '<div class="panel-grid">' +
+      '<div class="panel">' +
+        '<div class="panel-head"><div><h3>Mi perfil</h3></div></div>' +
+        '<div style="display:flex;gap:14px;align-items:center;margin-bottom:18px">' +
+          '<span class="av" style="width:54px;height:54px;border-radius:50%;background:var(--blush);display:grid;place-items:center;font-weight:800;color:var(--gold-dark);font-size:18px">' + esc(initials(P.user.nombre)) + '</span>' +
+          '<div><b style="font-size:16px">' + esc(P.user.nombre) + '</b>' +
+            '<div class="small muted">' + esc(P.user.email) + '</div>' +
+            '<div class="small muted">Administradora</div></div>' +
+        '</div>' +
+        '<p class="small muted">Los datos del negocio se editan en Configuración.</p>' +
+      '</div>' +
+      '<div class="panel">' +
+        '<div class="panel-head"><div><h3>Seguridad</h3></div></div>' +
+        '<p class="small muted">Por seguridad, la contraseña del admin no se puede cambiar desde el panel ni por recuperación automática. Si hace falta, debe cambiarla la persona dueña desde Apps Script.</p>' +
+      '</div>' +
+    '</div>';
+}
+
 async function AdminStaff() {
   showLoading();
   try {
@@ -826,7 +916,7 @@ function P_goSchedule(staffId) {
   go('schedules');
 }
 
-function P_openStaff(id) {
+async function P_openStaff(id) {
   var s = id ? (P.cache.staff || []).filter(function (x) { return x.id === id; })[0] : null;
   var body =
     '<div class="grid-2">' +
@@ -1057,6 +1147,17 @@ async function AdminClients() {
         ? ('<span class="badge ' + (active ? 'on' : 'off') + '">' + esc(c.plan_nombre) + '</span>' +
           '<div class="small muted">' + (active ? ('Activa · vence ' + esc(pDate(dateOnlyText(c.subscription_fin)))) : ('Vencida/inactiva' + (c.subscription_fin ? (' · venció ' + esc(pDate(dateOnlyText(c.subscription_fin)))) : ''))) + '</div>')
         : '<span class="badge off">Sin plan</span>';
+      var actions = '';
+      if (P.role === 'admin') {
+        actions = '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+          '<button class="btn btn-soft btn-sm" onclick="P_assignPlan(\'' + c.id + '\')">Asignar plan</button>' +
+          (c.plan_nombre ? '<button class="btn btn-soft btn-sm" onclick="P_removePlan(\'' + c.id + '\')">Quitar plan</button>' : '') +
+          '<button class="btn btn-soft btn-sm" onclick="P_resetClient(\'' + c.id + '\')">Reset clave</button>' +
+          '<button class="btn btn-soft btn-sm" onclick="P_toggleClient(\'' + c.id + '\')">' + (c.activo ? 'Desactivar' : 'Activar') + '</button>' +
+        '</div>';
+      } else {
+        actions = '<button class="btn btn-soft btn-sm" onclick="P_requestMembership(\'' + c.id + '\')">Solicitar al admin</button>';
+      }
       return '<tr>' +
         '<td><div class="who-cell"><span class="av">' + esc(initials(c.nombre)) + '</span>' +
           '<div><span class="strong">' + esc(c.nombre) + '</span><span class="sub">' + esc(c.email) + '</span></div></div></td>' +
@@ -1065,18 +1166,13 @@ async function AdminClients() {
         '<td class="strong">' + c.totalCitas + '</td>' +
         '<td>' + (c.ultima ? pDate(c.ultima) : '-') + '</td>' +
         '<td>' + (c.activo ? '<span class="badge on">Activa</span>' : '<span class="badge off">Inactiva</span>') + '</td>' +
-        '<td><div style="display:flex;gap:6px;flex-wrap:wrap">' +
-          '<button class="btn btn-soft btn-sm" onclick="P_assignPlan(\'' + c.id + '\')">Asignar plan</button>' +
-          (c.plan_nombre ? '<button class="btn btn-soft btn-sm" onclick="P_removePlan(\'' + c.id + '\')">Quitar plan</button>' : '') +
-          (P.role === 'admin' ? '<button class="btn btn-soft btn-sm" onclick="P_resetClient(\'' + c.id + '\')">Reset clave</button>' : '') +
-          (P.role === 'admin' ? '<button class="btn btn-soft btn-sm" onclick="P_toggleClient(\'' + c.id + '\')">' + (c.activo ? 'Desactivar' : 'Activar') + '</button>' : '') +
-        '</div></td>' +
+        '<td>' + actions + '</td>' +
       '</tr>';
     }).join('') : '<tr><td colspan="7"><div class="empty">Aún no hay clientas registradas.</div></td></tr>';
 
     viewEl().innerHTML = '<div class="panel">' +
       '<div class="panel-head"><div><h3>Clientas / Membresías</h3>' +
-        '<div class="sub">' + list.length + ' clientas. Verifica si la membresía está activa antes de atender.</div></div></div>' +
+        '<div class="sub">' + list.length + ' clientas. ' + (P.role === 'admin' ? 'Puedes asignar o quitar membresías.' : 'Solo puedes verificar membresía y solicitar cambios al admin.') + '</div></div></div>' +
       '<div class="table-wrap"><table class="tbl"><thead><tr>' +
         '<th>Clienta</th><th>Teléfono</th><th>Membresía</th><th>Citas</th><th>Última</th><th>Cuenta</th><th>Acciones</th>' +
       '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
@@ -1106,6 +1202,300 @@ async function P_resetClient(id) {
       '<p class="small muted" style="margin-bottom:10px">Comparte esta contraseña con la clienta. Se le pedirá cambiarla al iniciar sesión.</p>' +
       '<div class="codebox">' + esc(res.tempPassword) + '</div>');
   } catch (err) { P_handleErr(err); }
+}
+
+async function P_assignPlan(clientId) {
+  var c = (P.cache.clients || []).filter(function (x) { return x.id === clientId; })[0];
+  if (!c) return;
+  try {
+    var plans = await rpc('listPlans', P.token);
+    var active = plans.filter(function (p) { return p.activo; });
+    var body = '<div class="field"><label>Clienta</label><input class="input" value="' + esc(c.nombre) + ' (' + esc(c.email) + ')" disabled></div>' +
+      '<div class="field"><label>Plan</label><select class="select" id="assignPlanId"><option value="">Sin plan (quitar membresía)</option>' +
+      active.map(function (p) { return '<option value="' + esc(p.id) + '"' + (c.plan_id===p.id?' selected':'') + '>' + esc(p.nombre) + ' — ' + money(p.precio, P.settings.currency) + ' / ' + esc(p.duracion_dias) + ' días</option>'; }).join('') +
+      '</select></div>' +
+      '<div class="field"><label>Notas</label><textarea class="textarea" id="assignPlanNotes" placeholder="Opcional"></textarea></div>' +
+      '<p class="small muted">Si eliges "Sin plan", se quita la membresía activa (útil por error o falta de pago).</p>';
+    P_modal({
+      title: 'Asignar / quitar plan',
+      body: body,
+      okText: 'Guardar',
+      onOk: async function () {
+        await rpc('setClientPlan', P.token, {
+          cliente_id: clientId,
+          plan_id: document.getElementById('assignPlanId').value,
+          notas: document.getElementById('assignPlanNotes').value
+        });
+        toast('Membresía actualizada.', 'ok');
+        P_closeModal();
+        AdminClients();
+      }
+    });
+  } catch (err) { P_handleErr(err); }
+}
+
+async function P_removePlan(clientId) {
+  var c = (P.cache.clients || []).filter(function (x) { return x.id === clientId; })[0];
+  if (!c) return;
+  var ok = await askConfirm((c.nombre || c.email) + ' quedará sin plan activo.', { title: 'Quitar membresía', okText: 'Sí, quitar', cancelText: 'Volver', danger: true });
+  if (!ok) return;
+  try {
+    await rpc('cancelSubscription', P.token, { cliente_id: clientId, motivo: 'Membresía removida desde panel' });
+    toast('Membresía removida.', 'ok');
+    AdminClients();
+  } catch (err) { P_handleErr(err); }
+}
+
+async function P_requestMembership(clientId) {
+  var c = (P.cache.clients || []).filter(function (x) { return x.id === clientId; })[0];
+  if (!c) return;
+  try {
+    var plans = await rpc('listPlans', P.token);
+    var active = plans.filter(function (p) { return p.activo; });
+    var body = '<div class="field"><label>Clienta</label><input class="input" value="' + esc(c.nombre) + ' (' + esc(c.email) + ')" disabled></div>' +
+      '<div class="field"><label>Plan solicitado (opcional)</label><select class="select" id="reqPlanId"><option value="">Que el admin decida</option>' +
+      active.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nombre) + ' - ' + money(p.precio, P.settings.currency) + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div class="field"><label>Mensaje para el admin</label><textarea class="textarea" id="reqMsg" placeholder="Ej: Ya pagó en efectivo, cargar plan mensual."></textarea></div>' +
+      '<p class="small muted">La manicurista no puede cargar membresías. Esta acción solo envía una solicitud al admin.</p>';
+    P_modal({
+      title: 'Solicitar carga de membresía',
+      body: body,
+      okText: 'Enviar solicitud',
+      onOk: async function () {
+        await rpc('requestMembershipLoad', P.token, {
+          cliente_id: clientId,
+          plan_id: document.getElementById('reqPlanId').value,
+          mensaje: document.getElementById('reqMsg').value
+        });
+        toast('Solicitud enviada al admin.', 'ok');
+        P_closeModal();
+      }
+    });
+  } catch (err) { P_handleErr(err); }
+}
+
+async function AdminSettings() {
+  showLoading();
+  try {
+    var s = await rpc('getAdminSettings', P.token);
+    P.cache.settings = s;
+
+    function field(key, label, type, hint) {
+      return '<div class="field"><label>' + esc(label) + '</label>' +
+        '<input class="input" name="' + key + '" type="' + (type || 'text') + '" value="' + esc(s[key] || '') + '">' +
+        (hint ? '<span class="hint">' + hint + '</span>' : '') + '</div>';
+    }
+
+    function flag(key, label) {
+      return '<div class="field"><label>' + esc(label) + '</label>' +
+        '<select class="select" name="' + key + '">' +
+          opt('SÍ', 'Sí', s[key]) + opt('NO', 'No', s[key]) +
+        '</select></div>';
+    }
+
+    var currencies = ['USD', 'EUR', 'MXN', 'COP', 'BRL', 'GBP'].map(function (c) {
+      return opt(c, c, s.currency);
+    }).join('');
+
+    viewEl().innerHTML = '<form id="settingsForm" onsubmit="return false">' +
+      '<div class="panel">' +
+        '<div class="panel-head"><div><h3>Identidad del spa</h3><div class="sub">Lo que se muestra en el sitio público</div></div></div>' +
+        '<div class="grid-2">' + field('spa_name', 'Nombre del spa') + field('tagline', 'Tagline') + '</div>' +
+        field('hero_title', 'Título principal (hero)') +
+        '<div class="field"><label>Subtítulo del hero</label><textarea class="textarea" name="hero_subtitle">' + esc(s.hero_subtitle) + '</textarea></div>' +
+      '</div>' +
+      '<div class="panel">' +
+        '<div class="panel-head"><div><h3>Contacto y ubicación</h3></div></div>' +
+        '<div class="grid-2">' + field('phone', 'Teléfono') + field('email', 'Email') + '</div>' +
+        field('address', 'Dirección') +
+        '<div class="grid-2">' + field('instagram', 'Instagram') + field('hours_text', 'Horario visible') + '</div>' +
+      '</div>' +
+      '<div class="panel">' +
+        '<div class="panel-head"><div><h3>Reservas</h3><div class="sub">Reglas del sistema de citas</div></div></div>' +
+        '<div class="grid-3">' +
+          '<div class="field"><label>Zona horaria</label><input class="input" name="timezone" value="' + esc(s.timezone) + '"><span class="hint">Ej: America/New_York</span></div>' +
+          '<div class="field"><label>Moneda</label><select class="select" name="currency">' + currencies + '</select></div>' +
+          field('slot_minutes', 'Intervalo de turnos (min)', 'number') +
+        '</div>' +
+        '<div class="grid-3">' +
+          field('lead_time_minutes', 'Anticipación mínima (min)', 'number') +
+          field('max_advance_days', 'Máx. días por adelantado', 'number') +
+          field('cancel_hours', 'Horas mínimas para cancelar', 'number') +
+        '</div>' +
+        '<div class="field"><label>Nota de reserva</label><textarea class="textarea" name="booking_note">' + esc(s.booking_note) + '</textarea></div>' +
+      '</div>' +
+      '<div class="panel">' +
+        '<div class="panel-head"><div><h3>Notificaciones por correo</h3><div class="sub">Avisos automáticos de citas nuevas, cambios y cancelaciones</div></div></div>' +
+        '<div class="grid-3">' +
+          flag('notify_emails', 'Enviar correos') +
+          flag('notify_client', 'Avisar a la clienta') +
+          flag('notify_staff', 'Avisar a la manicurista') +
+        '</div>' +
+        '<div class="grid-3">' +
+          flag('notify_admin', 'Avisar a la administradora') +
+          flag('notify_on_cancel', 'Avisar cancelaciones') +
+          flag('notify_on_update', 'Avisar reprogramaciones') +
+        '</div>' +
+        '<div class="field"><label>Email para avisos del equipo</label>' +
+          '<input class="input" name="notify_admin_email" value="' + esc(s.notify_admin_email || '') + '" placeholder="' + esc(s.email || '') + '">' +
+          '<span class="hint">Puedes separar varios con comas. Si lo dejas vacío se usa el email del spa.</span></div>' +
+        '<p class="small muted" style="margin:2px 0 14px">Se envían desde la cuenta de Google que publicó la Web App. La clienta recibe los correos en inglés; el equipo en español.</p>' +
+        '<button type="button" class="btn btn-ghost btn-sm" onclick="P_testNotification()">Enviar correo de prueba</button>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:flex-end"><button class="btn btn-gold" onclick="P_saveSettings()">Guardar ajustes</button></div>' +
+    '</form>';
+  } catch (err) { showError(err); }
+}
+
+async function P_saveSettings() {
+  var form = document.getElementById('settingsForm');
+  if (!form) return;
+  var data = formData(form);
+  try {
+    await rpc('saveAdminSettings', P.token, data);
+    P.cache.settings = null;
+    P.settings = Object.assign({}, P.settings, data);
+    toast('Ajustes guardados.', 'ok');
+    AdminSettings();
+  } catch (err) { P_handleErr(err); }
+}
+
+async function P_testNotification() {
+  try {
+    var msg = await rpc('sendTestNotification', P.token);
+    toast(msg || 'Correo de prueba enviado.', 'ok');
+  } catch (err) { P_handleErr(err); }
+}
+
+/* =========================================================
+   MANICURISTA
+   ========================================================= */
+async function StaffOverview() {
+  var f = P.filters.staff || (P.filters.staff = { from: P.today, to: P.today });
+  showLoading();
+  try {
+    var list = await rpc('listAppointments', P.token, f);
+    P.cache.staffAppts = list;
+
+    var total = list.length;
+    var confirmed = list.filter(function (a) { return a.estado === 'CONFIRMADA' || a.estado === 'PENDIENTE'; }).length;
+    var done = list.filter(function (a) { return a.estado === 'COMPLETADA'; }).length;
+
+    var rows = list.length ? list.map(function (a) {
+      return '<tr>' +
+        '<td class="strong">' + fmtTime(a.hora_inicio) + '<span class="sub">' + pDate(a.fecha) + '</span></td>' +
+        '<td><div class="who-cell"><span class="av">' + esc(initials(a.cliente_nombre)) + '</span>' +
+          '<div><span class="strong">' + esc(a.cliente_nombre) + '</span>' +
+          '<span class="sub">' + esc(a.cliente_telefono || '') + '</span></div></div></td>' +
+        '<td>' + esc(a.service_nombre) + '</td>' +
+        '<td>' + statusBadge(a.estado) + '</td>' +
+        '<td><div style="display:flex;gap:6px">' +
+          (a.estado === 'CONFIRMADA' || a.estado === 'PENDIENTE'
+            ? '<button class="btn btn-soft btn-sm" onclick="P_staffStatus(\'' + a.id + '\',\'COMPLETADA\')">Completar</button>' +
+              '<button class="btn btn-danger btn-sm" onclick="P_staffStatus(\'' + a.id + '\',\'NO_SHOW\')">No asistió</button>'
+            : '') +
+        '</div></td>' +
+      '</tr>';
+    }).join('') : '<tr><td colspan="5"><div class="empty">No tienes citas en estas fechas.</div></td></tr>';
+
+    viewEl().innerHTML =
+      '<div class="cards">' +
+        statCard('Citas en el rango', total, 'Selecciona fechas abajo', true) +
+        statCard('Por atender', confirmed, 'Confirmadas o pendientes') +
+        statCard('Completadas', done, 'En el rango elegido') +
+        statCard('Hoy', P.today === f.from && P.today === f.to ? total : '—', pDate(P.today)) +
+      '</div>' +
+      '<div class="panel">' +
+        '<div class="filters">' +
+          '<div class="field"><label>Desde</label><input type="date" class="input" id="sFrom" value="' + f.from + '"></div>' +
+          '<div class="field"><label>Hasta</label><input type="date" class="input" id="sTo" value="' + f.to + '"></div>' +
+          '<button class="btn btn-dark btn-sm" onclick="P_staffApply()">Aplicar</button>' +
+          '<button class="btn btn-ghost btn-sm" onclick="P_staffToday()">Hoy</button>' +
+          '<button class="btn btn-ghost btn-sm" onclick="P_staffWeek()">Esta semana</button>' +
+        '</div>' +
+        '<div class="table-wrap"><table class="tbl"><thead><tr>' +
+          '<th>Hora</th><th>Clienta</th><th>Servicio</th><th>Estado</th><th></th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '</div>';
+  } catch (err) { showError(err); }
+}
+
+function P_staffApply() {
+  P.filters.staff = {
+    from: document.getElementById('sFrom').value,
+    to: document.getElementById('sTo').value
+  };
+  StaffOverview();
+}
+
+function P_staffToday() {
+  P.filters.staff = { from: P.today, to: P.today };
+  StaffOverview();
+}
+
+function P_staffWeek() {
+  P.filters.staff = { from: P.today, to: addDaysIso(P.today, 6) };
+  StaffOverview();
+}
+
+async function P_staffStatus(id, status) {
+  try {
+    await rpc('updateAppointment', P.token, id, { estado: status });
+    toast('Cita actualizada.', 'ok');
+    StaffOverview();
+  } catch (err) { P_handleErr(err); }
+}
+
+async function StaffSchedule() {
+  showLoading();
+  try {
+    var data = await rpc('getSchedules', P.token, P.user.staffId);
+    var rows = data.rows.map(function (r) {
+      return '<div class="week-row ' + (r.activo ? '' : 'off') + '">' +
+        '<span class="day">' + DAYS[r.weekday] + '</span>' +
+        '<span>' + (r.activo ? '<span class="badge on">Activo</span>' : '<span class="badge off">Libre</span>') + '</span>' +
+        '<span class="small">' + (r.activo ? r.start : '—') + '</span>' +
+        '<span class="small">' + (r.activo ? r.end : '—') + '</span>' +
+      '</div>';
+    }).join('');
+
+    viewEl().innerHTML = '<div class="panel">' +
+      '<div class="panel-head"><div><h3>Mi horario</h3>' +
+        '<div class="sub">Para cambios de horario, contacta a la administradora</div></div></div>' +
+      '<div class="week-row" style="border-bottom:1px solid var(--line);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:800">' +
+        '<span>Día</span><span>Disponible</span><span>Desde</span><span>Hasta</span></div>' +
+      rows +
+    '</div>';
+  } catch (err) { showError(err); }
+}
+
+async function StaffTimeOff() {
+  showLoading();
+  try {
+    var list = await rpc('listTimeOff', P.token, P.user.staffId);
+    renderTimeOffView([], P.user.staffId, list, false);
+  } catch (err) { showError(err); }
+}
+
+async function StaffAccount() {
+  viewEl().innerHTML =
+    '<div class="panel-grid">' +
+      '<div class="panel">' +
+        '<div class="panel-head"><div><h3>Mi perfil</h3></div></div>' +
+        '<div style="display:flex;gap:14px;align-items:center;margin-bottom:18px">' +
+          '<span class="av" style="width:54px;height:54px;border-radius:50%;background:var(--blush);display:grid;place-items:center;font-weight:800;color:var(--gold-dark);font-size:18px">' + esc(initials(P.user.nombre)) + '</span>' +
+          '<div><b style="font-size:16px">' + esc(P.user.nombre) + '</b>' +
+            '<div class="small muted">' + esc(P.user.email) + '</div>' +
+            '<div class="small muted">' + esc(ROLE_LABEL[P.role] || P.role) + '</div></div>' +
+        '</div>' +
+        '<p class="small muted">Para cambiar tus datos de contacto, avisa a la administradora.</p>' +
+      '</div>' +
+      '<div class="panel">' +
+        '<div class="panel-head"><div><h3>Seguridad</h3></div></div>' +
+        '<p class="small muted">Por seguridad, las manicuristas no pueden cambiar ni restablecer su contraseña desde aquí. Si necesitas acceso, pide ayuda a la administradora.</p>' +
+      '</div>' +
+    '</div>';
 }
 
 async function P_assignPlan(clientId) {

@@ -21,16 +21,20 @@
         <span class="brand-sub js-tagline">Beauty Studio</span>
       </span>
     </a>
-    <nav class="nav-links">
-      <a href="#services">Services</a>
-      <a href="#about">About</a>
-      <a href="#gallery">Gallery</a>
-      <a href="#reviews">Reviews</a>
-      <a href="#visit">Visit</a>
+    <button class="nav-burger" id="navBurger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav-links" id="navLinks">
+      <a href="#services" data-i18n="nav.services">Services</a>
+      <a href="#about" data-i18n="nav.about">About</a>
+      <a href="#gallery" data-i18n="nav.gallery">Gallery</a>
+      <a href="#reviews" data-i18n="nav.reviews">Reviews</a>
+      <a href="#visit" data-i18n="nav.visit">Visit</a>
     </nav>
     <div class="nav-actions">
-      <a class="nav-sign" id="navSign" href="login.html">Sign in</a>
-      <a class="btn btn-gold" href="#book">Book now</a>
+      <button class="lang-toggle" data-lang-toggle onclick="I18N.toggle()" aria-label="Cambiar a Español" title="Ver en Español">ES</button>
+      <a class="nav-sign" id="navSign" href="login.html" data-i18n="nav.signin">Sign in</a>
+      <a class="btn btn-gold" href="#book" data-i18n="nav.book">Book now</a>
     </div>
   </div>
 </header>
@@ -57,11 +61,11 @@
         </div>
         <div class="hero-float">
           <span class="dot">✓</span>
-          <span><b>Easy online booking</b><span>Pick a time. Done.</span></span>
+          <span data-i18n="hero.float"><b>Easy online booking</b><span>Pick a time. Done.</span></span>
         </div>
         <div class="hero-badge">
           <b>9+</b>
-          years of care
+          <span data-i18n="hero.badge">years of care</span>
         </div>
       </div>
     </div>
@@ -145,7 +149,7 @@
   <section class="section reviews" id="reviews">
     <div class="wrap">
       <div class="section-head center">
-        <span class="eyebrow">Reviews</span>
+        <span class="eyebrow" data-i18n="reviews.eyebrow">Reviews</span>
         <h2>Kind words from our clients</h2>
         <p class="section-desc">Real experiences from people who trust us with their nails.</p>
       </div>
@@ -172,25 +176,25 @@
   <section class="section booking" id="book">
     <div class="wrap booking-wrap">
       <div class="booking-side">
-        <span class="eyebrow">Booking</span>
-        <h2>Your appointment,<br>in four easy steps.</h2>
+        <span class="eyebrow" data-i18n="book.eyebrow">Booking</span>
+        <h2 data-i18n="book.title">Your appointment,<br>in four easy steps.</h2>
         <p class="section-desc">Choose a service and a time that works for you. We’ll take care of the rest.</p>
         <div class="booking-points">
           <div class="booking-point">
             <span class="num">1</span>
-            <div><b>Pick your service</b><span>Manicure, pedicure, extensions, waxing and more.</span></div>
+            <div data-i18n="book.p1"><b>Pick your service</b><span>Manicure, pedicure, extensions, waxing and more.</span></div>
           </div>
           <div class="booking-point">
             <span class="num">2</span>
-            <div><b>Choose your artist</b><span>Request a specialist or let us match you.</span></div>
+            <div data-i18n="book.p2"><b>Choose your artist</b><span>Request a specialist or let us match you.</span></div>
           </div>
           <div class="booking-point">
             <span class="num">3</span>
-            <div><b>Select date &amp; time</b><span>Live availability based on our real schedule.</span></div>
+            <div data-i18n="book.p3"><b>Select date &amp; time</b><span>Live availability based on our real schedule.</span></div>
           </div>
           <div class="booking-point">
             <span class="num">4</span>
-            <div><b>Confirm</b><span>Sign in or create an account in seconds.</span></div>
+            <div data-i18n="book.p4"><b>Confirm</b><span>Sign in or create an account in seconds.</span></div>
           </div>
         </div>
         <p class="small muted" id="bookingNote" style="margin-top:26px"></p>
@@ -198,10 +202,10 @@
 
       <div class="booking-card">
         <div class="stepper" id="stepper">
-          <div class="step active" data-step="1"><span class="num">1</span><em>Service</em></div>
-          <div class="step" data-step="2"><span class="num">2</span><em>Artist</em></div>
-          <div class="step" data-step="3"><span class="num">3</span><em>Date &amp; time</em></div>
-          <div class="step" data-step="4"><span class="num">4</span><em>Confirm</em></div>
+          <div class="step active" data-step="1"><span class="num">1</span><em data-i18n="step.1">Service</em></div>
+          <div class="step" data-step="2"><span class="num">2</span><em data-i18n="step.2">Artist</em></div>
+          <div class="step" data-step="3"><span class="num">3</span><em data-i18n="step.3">Date &amp; time</em></div>
+          <div class="step" data-step="4"><span class="num">4</span><em data-i18n="step.4">Confirm</em></div>
         </div>
         <div class="book-body" id="bookBody">
           <div class="loading"><span class="spinner"></span> Loading availability…</div>
@@ -214,29 +218,29 @@
     <div class="wrap">
       <div class="visit-grid">
         <div>
-          <span class="eyebrow">Visit us</span>
-          <h2>Come say hello.</h2>
-          <p class="section-desc">Walk-ins are welcome, but booking ahead guarantees your spot.</p>
+          <span class="eyebrow" data-i18n="visit.eyebrow">Visit us</span>
+          <h2 data-i18n="visit.title">Come say hello.</h2>
+          <p class="section-desc" data-i18n="visit.desc">Walk-ins are welcome, but booking ahead guarantees your spot.</p>
           <div class="info-list">
             <div class="info-item">
               <span class="ico">📍</span>
-              <span><b>Address</b><span id="infoAddress">1200 Ocean Drive, Miami Beach, FL 33139</span></span>
+              <span><b data-i18n="visit.address">Address</b><span id="infoAddress">1200 Ocean Drive, Miami Beach, FL 33139</span></span>
             </div>
             <div class="info-item">
               <span class="ico">🕘</span>
-              <span><b>Hours</b><span id="infoHours">Mon–Sat · 9:00 AM – 6:00 PM</span></span>
+              <span><b data-i18n="visit.hours">Hours</b><span id="infoHours">Mon–Sat · 9:00 AM – 6:00 PM</span></span>
             </div>
             <div class="info-item">
               <span class="ico">📞</span>
-              <span><b>Phone</b><span><a id="infoPhone" href="tel:+13055550199">(305) 555-0199</a></span></span>
+              <span><b data-i18n="visit.phone">Phone</b><span><a id="infoPhone" href="tel:+13055550199">(305) 555-0199</a></span></span>
             </div>
             <div class="info-item">
               <span class="ico">✉️</span>
-              <span><b>Email</b><span><a id="infoEmail" href="mailto:yepez8981@hotmail.com">yepez8981@hotmail.com</a></span></span>
+              <span><b data-i18n="visit.email">Email</b><span><a id="infoEmail" href="mailto:yepez8981@hotmail.com">yepez8981@hotmail.com</a></span></span>
             </div>
             <div class="info-item">
               <span class="ico">📸</span>
-              <span><b>Instagram</b><span id="infoInstagram">@mkdeluxebeautystudio</span></span>
+              <span><b data-i18n="visit.instagram">Instagram</b><span id="infoInstagram">@mkdeluxebeautystudio</span></span>
             </div>
           </div>
         </div>
@@ -252,10 +256,10 @@
     <div class="wrap">
       <div class="cta-band">
         <div>
-          <h2>Ready for your best nails yet?</h2>
-          <p>Book online today — it only takes a minute.</p>
+          <h2 data-i18n="cta.title">Ready for your best nails yet?</h2>
+          <p data-i18n="cta.desc">Book online today — it only takes a minute.</p>
         </div>
-        <a class="btn btn-gold" href="#book">Book an appointment</a>
+        <a class="btn btn-gold" href="#book" data-i18n="cta.btn">Book an appointment</a>
       </div>
     </div>
   </section>
@@ -269,23 +273,23 @@
           <span class="brand-mark">M</span>
           <span><span class="brand-name js-spa-name">mkdeluxebeautystudio</span><span class="brand-sub">Beauty Studio</span></span>
         </a>
-        <p style="margin-top:16px">Book your appointment online in a few simple steps.</p>
+        <p style="margin-top:16px" data-i18n="footer.desc">Book your appointment online in a few simple steps.</p>
       </div>
       <div>
-        <h4>Explore</h4>
-        <a href="#services">Services</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#about">About us</a>
-        <a href="#reviews">Reviews</a>
+        <h4 data-i18n="footer.explore">Explore</h4>
+        <a href="#services" data-i18n="footer.services">Services</a>
+        <a href="#gallery" data-i18n="footer.gallery">Gallery</a>
+        <a href="#about" data-i18n="footer.about">About us</a>
+        <a href="#reviews" data-i18n="footer.reviews">Reviews</a>
       </div>
       <div>
-        <h4>Book</h4>
-        <a href="#book">Book an appointment</a>
-        <a href="login.html" id="footSign">Sign in</a>
-        <a href="panel.html">My appointments</a>
+        <h4 data-i18n="footer.book">Book</h4>
+        <a href="#book" data-i18n="footer.bookappt">Book an appointment</a>
+        <a href="login.html" id="footSign" data-i18n="footer.signin">Sign in</a>
+        <a href="panel.html" data-i18n="footer.myappts">My appointments</a>
       </div>
       <div>
-        <h4>Contact</h4>
+        <h4 data-i18n="footer.contact">Contact</h4>
         <a id="footPhone" href="tel:+13055550199">(305) 555-0199</a>
         <a id="footEmail" href="mailto:yepez8981@hotmail.com">yepez8981@hotmail.com</a>
         <a id="footAddress" href="#visit">1200 Ocean Drive, Miami Beach</a>
@@ -302,6 +306,26 @@
 
   <script src="assets/config.js"></script>
   <script src="assets/app.js"></script>
+  <script src="assets/i18n.js"></script>
   <script src="assets/site.js"></script>
+  <script>
+    I18N.apply(document);
+    // mobile nav
+    (function(){
+      var burger=document.getElementById('navBurger');
+      var links=document.getElementById('navLinks');
+      if(!burger||!links) return;
+      burger.addEventListener('click', function(){
+        var open = links.classList.toggle('open');
+        burger.classList.toggle('open', open);
+        burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      links.querySelectorAll('a').forEach(function(a){
+        a.addEventListener('click', function(){
+          links.classList.remove('open'); burger.classList.remove('open'); burger.setAttribute('aria-expanded','false');
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

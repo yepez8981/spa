@@ -1,82 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in — mkdeluxebeautystudio</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in · mkdeluxebeautystudio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body>
-
-<div class="auth-page">
+<body class="auth-page">
   <div class="auth-visual">
-    <img src="https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=1200&q=80" alt="Nail studio">
+    <img src="https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=1200&q=80" alt="Nail studio" onerror="this.style.display='none'">
     <div class="auth-visual-content">
-      <span class="eyebrow" style="color:#f3e8d8">mkdeluxebeautystudio</span>
-      <h2>Your next appointment is waiting.</h2>
-      <p>Sign in to manage your appointments, or create an account to book in seconds.</p>
+      <a class="brand" href="index.html" style="margin-bottom:24px">
+        <span class="brand-mark">M</span>
+        <span class="brand-name" style="color:#fff">mkdeluxe <small style="color:#e8d9c8">beautystudio</small></span>
+      </a>
+      <h2>Your beauty,<br><em style="color:#e8cfac">on your schedule.</em></h2>
+      <p>Book appointments, manage your profile, and keep track of your memberships in one place.</p>
     </div>
   </div>
 
   <div class="auth-main">
     <div class="auth-card">
-      <a class="brand" href="index.html">
-        <span class="brand-mark">M</span>
-        <span>
-          <span class="brand-name">mkdeluxebeautystudio</span>
-          <span class="brand-sub">Beauty Studio</span>
-        </span>
-      </a>
-
-      <h1>Welcome back</h1>
-      <p class="sub" id="subtitle">Sign in to your account.</p>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px">
+        <a class="brand" href="index.html">
+          <span class="brand-mark">M</span>
+          <span class="brand-name">mkdeluxe <small>beautystudio</small></span>
+        </a>
+        <button class="lang-toggle" data-lang-toggle onclick="I18N.toggle()" aria-label="Cambiar a Español" title="Ver en Español">ES</button>
+      </div>
+      <h1 id="title" data-i18n="auth.welcome">Welcome back</h1>
+      <p class="sub" id="subtitle" data-i18n="auth.subtitle.login">Sign in to your account.</p>
 
       <div class="auth-tabs">
-        <button class="auth-tab active" id="tabLogin" onclick="setMode('login')">Sign in</button>
-        <button class="auth-tab" id="tabRegister" onclick="setMode('register')">Create account</button>
+        <button class="auth-tab active" id="tabLogin" onclick="setMode('login')" data-i18n="auth.signin">Sign in</button>
+        <button class="auth-tab" id="tabRegister" onclick="setMode('register')" data-i18n="auth.create">Create account</button>
       </div>
 
-      <div class="auth-msg" id="msg"></div>
-
-      <form id="authForm" onsubmit="return false">
+      <div id="authForm">
         <div id="registerFields" style="display:none">
           <div class="field">
-            <label for="nombre">Full name</label>
-            <input class="input" id="nombre" autocomplete="name" placeholder="Jane Doe">
+            <label for="nombre" data-i18n="auth.fullname">Full name</label>
+            <input class="input" id="nombre" autocomplete="name" placeholder="Your name">
           </div>
           <div class="field">
-            <label for="telefono">Phone</label>
-            <input class="input" id="telefono" autocomplete="tel" placeholder="(305) 555-0123">
+            <label for="telefono" data-i18n="auth.phone">US phone number</label>
+            <input class="input" id="telefono" autocomplete="tel" inputmode="tel" placeholder="(305) 555-0199">
+            <div class="hint" data-i18n="auth.phonehint">US numbers only (10 digits).</div>
           </div>
           <div class="field">
-            <label for="planId">Plan / Suscripción (opcional)</label>
-            <select class="input" id="planId">
-              <option value="">Sin plan por ahora</option>
-            </select>
-            <div class="small muted" id="planHint" style="margin-top:6px">Puedes elegir un plan tipo gym ahora o después.</div>
+            <label for="dob" data-i18n="auth.dob">Date of birth (optional)</label>
+            <input class="input" id="dob" type="date" autocomplete="bday">
           </div>
         </div>
 
         <div class="field">
-          <label for="email">Email</label>
+          <label for="email" data-i18n="auth.email">Email</label>
           <input class="input" id="email" type="email" autocomplete="email" placeholder="you@email.com">
         </div>
         <div class="field">
-          <label for="password">Password</label>
+          <label for="password" data-i18n="auth.password">Password</label>
           <input class="input" id="password" type="password" autocomplete="current-password" placeholder="Your password">
         </div>
 
-        <button class="btn btn-gold btn-block" id="submitBtn" onclick="submitAuth()">Sign in</button>
-      </form>
+        <div id="registerExtras" style="display:none">
+          <div class="field">
+            <label for="planId" data-i18n="auth.plan">Membership plan (optional)</label>
+            <select class="input" id="planId">
+              <option value="">No plan for now</option>
+            </select>
+            <div class="hint" id="planHint" data-i18n="auth.planhint">You can choose a membership now or later.</div>
+          </div>
+          <label class="check" style="margin:10px 0 6px;align-items:flex-start">
+            <input type="checkbox" id="termsCheck">
+            <span data-i18n="auth.terms">I agree to the <a href="terms.html" target="_blank" rel="noopener" class="btn-link">Terms &amp; Conditions</a> and <a href="privacy.html" target="_blank" rel="noopener" class="btn-link">Privacy Policy</a>.</span>
+          </label>
+          <div id="otpBlock" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid #eee">
+            <div class="field">
+              <label for="otpCode" data-i18n="auth.code">Email verification code</label>
+              <input class="input" id="otpCode" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code">
+            </div>
+            <button class="btn btn-soft btn-block" type="button" id="resendOtpBtn" onclick="sendOtp()" data-i18n="auth.resend">Resend code</button>
+          </div>
+        </div>
 
-      <p class="small muted" style="margin-top:16px;text-align:center" id="switchHint">
-        New here? <button class="btn-link" onclick="setMode('register')">Create an account</button>
+        <div id="msg" class="auth-msg"></div>
+
+        <button class="btn btn-gold btn-block" id="submitBtn" onclick="submitAuth()" data-i18n="auth.signin">Sign in</button>
+      </div>
+
+      <p class="auth-switch" id="switchHint" style="margin-top:16px;text-align:center;font-size:13px;color:var(--muted)">
+        <span data-i18n="auth.newhere">New here? <button class="btn-link" onclick="setMode('register')">Create an account</button></span>
       </p>
-      <p class="small muted" style="margin-top:8px;text-align:center">
-        <button class="btn-link" onclick="setMode('reset')">Forgot password? Reset with email code</button>
+      <p style="margin-top:14px;text-align:center">
+        <button class="btn-link" onclick="setMode('reset')" data-i18n="auth.forgot">Forgot password? Reset with email code</button>
+        <span style="display:block;margin-top:8px;font-size:12px;color:#7a7068" data-i18n="auth.resetonly">Email reset is available for client accounts only.</span>
       </p>
 
       <div id="resetFields" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid #eee">
@@ -84,26 +104,226 @@
           <label for="resetEmail">Email</label>
           <input class="input" id="resetEmail" type="email" autocomplete="email" placeholder="you@email.com">
         </div>
-        <button class="btn btn-soft btn-block" id="sendCodeBtn" onclick="sendResetCode()">Send code</button>
+        <button class="btn btn-soft btn-block" id="sendCodeBtn" onclick="sendResetCode()" data-i18n="auth.sendreset">Send code</button>
         <div class="field" style="margin-top:12px">
-          <label for="resetCode">6-digit code</label>
+          <label for="resetCode" data-i18n="auth.resetcode">6-digit code</label>
           <input class="input" id="resetCode" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">
         </div>
         <div class="field">
-          <label for="resetNewPass">New password</label>
+          <label for="resetNewPass" data-i18n="auth.newpw">New password</label>
           <input class="input" id="resetNewPass" type="password" autocomplete="new-password" placeholder="New password">
         </div>
-        <button class="btn btn-gold btn-block" onclick="submitReset()">Reset password</button>
-        <p class="small muted" style="margin-top:10px;text-align:center"><button class="btn-link" onclick="setMode('login')">Back to sign in</button></p>
+        <button class="btn btn-gold btn-block" onclick="submitReset()" data-i18n="auth.updatepw">Update password</button>
+        <p style="margin-top:10px;text-align:center"><button class="btn-link" onclick="setMode('login')" data-i18n="auth.backlogin">Back to sign in</button></p>
       </div>
 
-      <a class="auth-back" href="index.html">← Back to website</a>
+      <a class="auth-back" href="index.html"><span data-i18n="auth.backsite">← Back to website</span></a>
     </div>
   </div>
-</div>
 
   <script src="assets/config.js"></script>
   <script src="assets/app.js"></script>
-  <script src="assets/login.js"></script>
+  <script src="assets/i18n.js"></script>
+  <script>
+  I18N.apply(document);
+  var MODE = 'login';
+  var PLANS = [];
+  var OTP_SENT = false;
+
+  function setMode(mode) {
+    MODE = mode;
+    OTP_SENT = false;
+    var reset = document.getElementById('resetFields');
+    var form = document.getElementById('authForm');
+    var tabs = document.querySelector('.auth-tabs');
+    document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+    document.getElementById('registerFields').style.display = mode === 'register' ? 'block' : 'none';
+    document.getElementById('registerExtras').style.display = mode === 'register' ? 'block' : 'none';
+    document.getElementById('otpBlock').style.display = 'none';
+    if (reset) reset.style.display = mode === 'reset' ? 'block' : 'none';
+    if (form) form.style.display = mode === 'reset' ? 'none' : 'block';
+    if (tabs) tabs.style.display = mode === 'reset' ? 'none' : '';
+    var es = (window.I18N && I18N.getLang()==='es');
+    document.getElementById('title').textContent = mode === 'register' ? (es?'Crear cuenta':'Create account') : (mode === 'reset' ? (es?'Restablecer contraseña':'Reset password') : (es?'Bienvenida de nuevo':'Welcome back'));
+    document.getElementById('subtitle').textContent =
+      mode === 'register' ? (es?'Crea tu cuenta para reservar y administrar tus citas.':'Create your account to book and manage appointments.')
+      : mode === 'reset' ? (es?'Restablece tu contraseña con un código enviado a tu correo.':'Reset your password with a code sent to your email.')
+      : (es?'Inicia sesión en tu cuenta.':'Sign in to your account.');
+    document.getElementById('submitBtn').textContent =
+      mode === 'register' ? (es?'Enviar código de verificación':'Send verification code') : (es?'Iniciar sesión':'Sign in');
+    document.getElementById('switchHint').innerHTML = mode === 'register'
+      ? (es?'¿Ya tienes cuenta? <button class="btn-link" onclick="setMode(\'login\')">Iniciar sesión</button>':'Already have an account? <button class="btn-link" onclick="setMode(\'login\')">Sign in</button>')
+      : (es?'¿Eres nueva? <button class="btn-link" onclick="setMode(\'register\')">Crear una cuenta</button>':'New here? <button class="btn-link" onclick="setMode(\'register\')">Create an account</button>');
+    document.getElementById('switchHint').style.display = mode === 'reset' ? 'none' : 'block';
+    showMsg('', '');
+    if (mode === 'register') loadPlans();
+  }
+
+  function isValidUSEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim()); }
+  function normalizeUSPhone(phone) {
+    var d = String(phone || '').replace(/\D/g, '');
+    if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
+    return d;
+  }
+  function isValidUSPhone(phone) {
+    var d = normalizeUSPhone(phone);
+    return /^[2-9]\d{2}[2-9]\d{6}$/.test(d);
+  }
+  function formatPhoneInput(v) {
+    var d = normalizeUSPhone(v).slice(0,10);
+    if (!d) return '';
+    if (d.length < 4) return '(' + d;
+    if (d.length < 7) return '(' + d.slice(0,3) + ') ' + d.slice(3);
+    return '(' + d.slice(0,3) + ') ' + d.slice(3,6) + '-' + d.slice(6);
+  }
+
+  async function loadPlans() {
+    if (PLANS.length) { renderPlans(); return; }
+    try { PLANS = await rpc('listPublicPlans'); renderPlans(); }
+    catch (err) { var hint = document.getElementById('planHint'); if (hint) hint.textContent = 'Plans can be selected later from your account.'; }
+  }
+  function renderPlans() {
+    var sel = document.getElementById('planId');
+    if (!sel) return;
+    var current = sel.value;
+    sel.innerHTML = '<option value="">No plan for now</option>' + (PLANS || []).map(function (p) {
+      var price = typeof money === 'function' ? money(p.precio, 'USD') : ('$' + Number(p.precio || 0).toFixed(2));
+      return '<option value="' + esc(p.id) + '">' + esc(p.nombre) + ' - ' + price + ' / ' + esc(p.duracion_dias) + ' days</option>';
+    }).join('');
+    if (current) sel.value = current;
+    var hint = document.getElementById('planHint');
+    if (hint) hint.textContent = PLANS.length ? 'Choose a membership plan (optional). It activates after verification.' : 'No active plans right now; you can register without a plan.';
+  }
+
+  function showMsg(text, type) {
+    var el = document.getElementById('msg');
+    el.className = 'auth-msg ' + (type || '');
+    el.textContent = text || '';
+  }
+
+  function getRegisterPayload() {
+    return {
+      nombre: document.getElementById('nombre').value.trim(),
+      telefono: document.getElementById('telefono').value.trim(),
+      fecha_nacimiento: document.getElementById('dob').value || '',
+      email: document.getElementById('email').value.trim(),
+      password: document.getElementById('password').value,
+      planId: document.getElementById('planId') ? document.getElementById('planId').value : '',
+      terms: document.getElementById('termsCheck').checked
+    };
+  }
+
+  function validateRegister(p) {
+    if (!p.nombre || p.nombre.length < 2) return 'Please enter your full name.';
+    if (!isValidUSEmail(p.email)) return 'Please enter a valid email address.';
+    if (!isValidUSPhone(p.telefono)) return 'Please enter a valid US phone number (10 digits).';
+    if (!p.password || p.password.length < 6) return 'Password must be at least 6 characters.';
+    if (!p.terms) return 'You must accept the Terms & Conditions and Privacy Policy.';
+    return '';
+  }
+
+  async function sendOtp() {
+    var p = getRegisterPayload();
+    var err = validateRegister(p);
+    if (err) { showMsg(err, 'error'); return; }
+    var btn = document.getElementById('submitBtn');
+    var resend = document.getElementById('resendOtpBtn');
+    btn.disabled = true; if (resend) resend.disabled = true;
+    btn.textContent = 'Sending code...';
+    try {
+      await rpc('requestRegisterOtp', p);
+      OTP_SENT = true;
+      document.getElementById('otpBlock').style.display = 'block';
+      document.getElementById('submitBtn').textContent = 'Verify & create account';
+      showMsg('Verification code sent. Check your email (and spam).', 'ok');
+    } catch (e) {
+      showMsg(e.message, 'error');
+      document.getElementById('submitBtn').textContent = 'Send verification code';
+    } finally {
+      btn.disabled = false; if (resend) resend.disabled = false;
+    }
+  }
+
+  async function submitAuth() {
+    var email = document.getElementById('email').value.trim();
+    var password = document.getElementById('password').value;
+    var btn = document.getElementById('submitBtn');
+    showMsg('', '');
+
+    if (MODE === 'register') {
+      if (!OTP_SENT) return sendOtp();
+      var code = (document.getElementById('otpCode').value || '').trim();
+      if (!/^\d{6}$/.test(code)) { showMsg('Enter the 6-digit verification code.', 'error'); return; }
+      btn.disabled = true; btn.textContent = 'Creating account...';
+      try {
+        var res = await rpc('register', { email: email, otp: code });
+        setToken(res.token);
+        showMsg('Account created! Redirecting...', 'ok');
+        setTimeout(function () { location.href = 'panel.html'; }, 350);
+      } catch (err) {
+        showMsg(err.message, 'error');
+        btn.disabled = false; btn.textContent = 'Verify & create account';
+      }
+      return;
+    }
+
+    if (!email || !password) { showMsg('Please enter your email and password.', 'error'); return; }
+    btn.disabled = true;
+    var original = btn.textContent;
+    btn.textContent = 'Please wait...';
+    try {
+      var res2 = await rpc('login', email, password);
+      setToken(res2.token);
+      showMsg('Success! Redirecting...', 'ok');
+      setTimeout(function () { location.href = 'panel.html'; }, 350);
+    } catch (err) {
+      showMsg(err.message, 'error');
+      btn.disabled = false;
+      btn.textContent = original;
+    }
+  }
+
+  async function sendResetCode() {
+    var email = (document.getElementById('resetEmail').value || '').trim();
+    var btn = document.getElementById('sendCodeBtn');
+    if (!email) { showMsg('Enter your email first.', 'error'); return; }
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    try {
+      await rpc('requestPasswordReset', email);
+      showMsg('If the account exists, a code was sent to your email. Check inbox/spam.', 'ok');
+    } catch (err) {
+      showMsg(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send code';
+    }
+  }
+
+  async function submitReset() {
+    var email = (document.getElementById('resetEmail').value || '').trim();
+    var code = (document.getElementById('resetCode').value || '').trim();
+    var pass = document.getElementById('resetNewPass').value || '';
+    if (!email || !code || !pass) { showMsg('Email, code and new password are required.', 'error'); return; }
+    try {
+      await rpc('resetPasswordWithCode', email, code, pass);
+      showMsg('Password updated. You can sign in now.', 'ok');
+      setTimeout(function(){ setMode('login'); document.getElementById('email').value = email; }, 800);
+    } catch (err) {
+      showMsg(err.message, 'error');
+    }
+  }
+
+  document.addEventListener('langchange', function(){ I18N.apply(document); setMode(MODE); });
+  (async function () {
+    var token = getToken();
+    if (token) {
+      try { var me = await rpc('getMe', token); if (me && me.id) { location.href = 'panel.html'; return; } } catch (e) { clearToken(); }
+    }
+    var phone = document.getElementById('telefono');
+    if (phone) phone.addEventListener('input', function(e){ e.target.value = formatPhoneInput(e.target.value); });
+  })();
+  </script>
 </body>
 </html>
