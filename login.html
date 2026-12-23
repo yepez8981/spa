@@ -14,7 +14,6 @@
     <img src="https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=1200&q=80" alt="Nail studio" onerror="this.style.display='none'">
     <div class="auth-visual-content">
       <a class="brand" href="index.html" style="margin-bottom:24px">
-        <span class="brand-mark">M</span>
         <span class="brand-name" style="color:#fff">mkdeluxe <small style="color:#e8d9c8">beautystudio</small></span>
       </a>
       <h2>Your beauty,<br><em style="color:#e8cfac">on your schedule.</em></h2>
@@ -26,7 +25,6 @@
     <div class="auth-card">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px">
         <a class="brand" href="index.html">
-          <span class="brand-mark">M</span>
           <span class="brand-name">mkdeluxe <small>beautystudio</small></span>
         </a>
         <button class="lang-toggle" data-lang-toggle onclick="I18N.toggle()" aria-label="Cambiar a Español" title="Ver en Español">ES</button>
@@ -95,8 +93,7 @@
         <span data-i18n="auth.newhere">New here? <button class="btn-link" onclick="setMode('register')">Create an account</button></span>
       </p>
       <p style="margin-top:14px;text-align:center">
-        <button class="btn-link" onclick="setMode('reset')" data-i18n="auth.forgot">Forgot password? Reset with email code</button>
-        <span style="display:block;margin-top:8px;font-size:12px;color:#7a7068" data-i18n="auth.resetonly">Email reset is available for client accounts only.</span>
+        <button class="btn-link" onclick="setMode('reset')" data-i18n="auth.forgot">Forgot your password? We’ll help you reset it</button>
       </p>
 
       <div id="resetFields" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid #eee">
@@ -129,10 +126,12 @@
   var MODE = 'login';
   var PLANS = [];
   var OTP_SENT = false;
+  var OTP_EMAIL = '';
 
   function setMode(mode) {
     MODE = mode;
     OTP_SENT = false;
+    OTP_EMAIL = '';
     var reset = document.getElementById('resetFields');
     var form = document.getElementById('authForm');
     var tabs = document.querySelector('.auth-tabs');
@@ -148,7 +147,7 @@
     document.getElementById('title').textContent = mode === 'register' ? (es?'Crear cuenta':'Create account') : (mode === 'reset' ? (es?'Restablecer contraseña':'Reset password') : (es?'Bienvenida de nuevo':'Welcome back'));
     document.getElementById('subtitle').textContent =
       mode === 'register' ? (es?'Crea tu cuenta para reservar y administrar tus citas.':'Create your account to book and manage appointments.')
-      : mode === 'reset' ? (es?'Restablece tu contraseña con un código enviado a tu correo.':'Reset your password with a code sent to your email.')
+      : mode === 'reset' ? (es?'Te enviaremos un código a tu correo para restablecer tu contraseña con tranquilidad.':'We’ll send a code to your email so you can reset your password.')
       : (es?'Inicia sesión en tu cuenta.':'Sign in to your account.');
     document.getElementById('submitBtn').textContent =
       mode === 'register' ? (es?'Enviar código de verificación':'Send verification code') : (es?'Iniciar sesión':'Sign in');
@@ -230,16 +229,17 @@
     var btn = document.getElementById('submitBtn');
     var resend = document.getElementById('resendOtpBtn');
     btn.disabled = true; if (resend) resend.disabled = true;
-    btn.textContent = 'Sending code...';
+    btn.textContent = (window.I18N && I18N.getLang()==='es') ? 'Enviando código...' : 'Sending code...';
     try {
       await rpc('requestRegisterOtp', p);
       OTP_SENT = true;
+      OTP_EMAIL = (p.email || '').trim().toLowerCase();
       document.getElementById('otpBlock').style.display = 'block';
-      document.getElementById('submitBtn').textContent = 'Verify & create account';
-      showMsg('Verification code sent. Check your email (and spam).', 'ok');
+      document.getElementById('submitBtn').textContent = (window.I18N && I18N.getLang()==='es') ? 'Verificar y crear cuenta' : 'Verify & create account';
+      showMsg((window.I18N && I18N.getLang()==='es') ? 'Código enviado a ' + OTP_EMAIL + '. Revisa tu correo (y spam).' : 'Verification code sent to ' + OTP_EMAIL + '. Check your email (and spam).', 'ok');
     } catch (e) {
-      showMsg(e.message, 'error');
-      document.getElementById('submitBtn').textContent = 'Send verification code';
+      showMsg(e && e.message ? e.message : String(e), 'error');
+      document.getElementById('submitBtn').textContent = (window.I18N && I18N.getLang()==='es') ? 'Enviar código de verificación' : 'Send verification code';
     } finally {
       btn.disabled = false; if (resend) resend.disabled = false;
     }
@@ -252,18 +252,30 @@
     showMsg('', '');
 
     if (MODE === 'register') {
+      var es = (window.I18N && I18N.getLang()==='es');
       if (!OTP_SENT) return sendOtp();
       var code = (document.getElementById('otpCode').value || '').trim();
-      if (!/^\d{6}$/.test(code)) { showMsg('Enter the 6-digit verification code.', 'error'); return; }
-      btn.disabled = true; btn.textContent = 'Creating account...';
+      if (!/^\d{6}$/.test(code)) { showMsg(es ? 'Ingresa el código de verificación de 6 dígitos.' : 'Enter the 6-digit verification code.', 'error'); return; }
+      btn.disabled = true; btn.textContent = es ? 'Creando cuenta...' : 'Creating account...';
       try {
-        var res = await rpc('register', { email: email, otp: code });
+        var reg = getRegisterPayload();
+        var emailToUse = (OTP_EMAIL || (reg.email || '').trim().toLowerCase());
+        var res = await rpc('register', {
+          email: emailToUse,
+          otp: code,
+          nombre: reg.nombre,
+          telefono: reg.telefono,
+          fecha_nacimiento: reg.fecha_nacimiento,
+          password: reg.password,
+          planId: reg.planId,
+          terms: reg.terms
+        });
         setToken(res.token);
-        showMsg('Account created! Redirecting...', 'ok');
+        showMsg(es ? 'Cuenta creada. Redirigiendo...' : 'Account created! Redirecting...', 'ok');
         setTimeout(function () { location.href = 'panel.html'; }, 350);
       } catch (err) {
-        showMsg(err.message, 'error');
-        btn.disabled = false; btn.textContent = 'Verify & create account';
+        showMsg((err && err.message) ? err.message : String(err), 'error');
+        btn.disabled = false; btn.textContent = es ? 'Verificar y crear cuenta' : 'Verify & create account';
       }
       return;
     }

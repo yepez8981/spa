@@ -29,7 +29,7 @@
     setTimeout(function () { el.remove(); }, 4200);
   }
 
-  document.addEventListener('langchange', function(){ try{ B_renderStep(); renderPlans && renderPlans(); }catch(e){} });
+  document.addEventListener('langchange', function(){ try{ applyBranding(); renderServices(); renderPlans && renderPlans(); B_renderStep(); updateAuthLinks(); }catch(e){} });
   async function bootSite() {
     document.getElementById('year').textContent = new Date().getFullYear();
     try {
@@ -202,17 +202,19 @@
       '</button>';
     }).join('');
 
-    return '<h3 class="book-title">Choose your service</h3>' +
-      '<p class="book-desc">Select what you’d like to book today.</p>' +
+    var es = window.I18N && I18N.getLang()==='es';
+    return '<h3 class="book-title">' + (es?'Elige tu servicio':'Choose your service') + '</h3>' +
+      '<p class="book-desc">' + (es?'Selecciona lo que deseas reservar hoy.':'Select what you’d like to book today.') + '</p>' +
       '<div class="choices">' + choices + '</div>' +
-      '<div class="book-actions"><span class="small muted">' + B.services.length + ' services available</span>' +
-      '<button class="btn btn-gold" onclick="B_next()" ' + (B.serviceId ? '' : 'disabled') + '>Continue</button></div>';
+      '<div class="book-actions"><span class="small muted">' + B.services.length + (es?' servicios disponibles':' services available') + '</span>' +
+      '<button class="btn btn-gold" onclick="B_next()" ' + (B.serviceId ? '' : 'disabled') + '>' + (es?'Continuar':'Continue') + '</button></div>';
   }
 
   function step2Html() {
+    var es = window.I18N && I18N.getLang()==='es';
     var anySelected = B.staffId === 'any';
     var cards = '<button type="button" class="choice staff ' + (anySelected ? 'selected' : '') + '" onclick="B_pickStaff(\'any\')">' +
-      '<span class="av">✨</span><span><b>Any available artist</b><span>We’ll match you with the best fit.</span></span></button>';
+      '<span class="av">★</span><span><b>' + (es?'Cualquier artista disponible':'Any available artist') + '</b><span>' + (es?'Te asignaremos la mejor opción disponible.':'We’ll match you with the best fit.') + '</span></span></button>';
 
     cards += B.staff.map(function (s) {
       var selected = s.id === B.staffId;
@@ -224,19 +226,20 @@
     return '<h3 class="book-title">Choose your nail artist</h3>' +
       '<p class="book-desc">Request a specialist or let us pick the first available.</p>' +
       '<div class="choices">' + cards + '</div>' +
-      '<div class="book-actions"><button class="btn btn-ghost" onclick="B_back()">Back</button>' +
+      '<div class="book-actions"><button class="btn btn-ghost" onclick="B_back()"'+( (window.I18N&&I18N.getLang()==='es') ? 'Atrás':'Back' )+'</button>' +
       '<button class="btn btn-gold" onclick="B_next()">Continue</button></div>';
   }
 
   function step3Html() {
     var svc = B_service();
-    return '<h3 class="book-title">Pick a date &amp; time</h3>' +
+    return var es = window.I18N && I18N.getLang()==='es';
+    return '<h3 class="book-title">' + (es?'Elige fecha y hora':'Pick a date &amp; time') + '</h3>' +
       '<p class="book-desc">' + esc(svc ? svc.nombre : '') + ' · ' + (svc ? svc.duracion : '') + ' min. Times shown in studio local time.</p>' +
       '<div class="field"><label for="bookDate">Date</label>' +
       '<input type="date" class="input" id="bookDate" min="' + B.minDate + '" max="' + B.maxDate + '" value="' + B.date + '" onchange="B_onDate(this.value)"></div>' +
       '<div id="slotsBox"><div class="empty">Select a date to see available times.</div></div>' +
-      '<div class="book-actions"><button class="btn btn-ghost" onclick="B_back()">Back</button>' +
-      '<button class="btn btn-gold" id="step3Next" onclick="B_next()" ' + (B.time ? '' : 'disabled') + '>Continue</button></div>';
+      '<div class="book-actions"><button class="btn btn-ghost" onclick="B_back()"'+( (window.I18N&&I18N.getLang()==='es') ? 'Atrás':'Back' )+'</button>' +
+      '<button class="btn btn-gold" id="step3Next" onclick="B_next()" ' + (B.time ? '' : 'disabled') + >' + (es?'Continuar':'Continue') + '</button></div>';
   }
 
   function B_renderSlots() {
@@ -312,14 +315,14 @@
       authBlock = '<p class="small muted" style="margin-bottom:12px">Signed in as <b>' + esc(B.user.nombre) + '</b>.</p>';
     }
 
-    return '<h3 class="book-title">Confirm your appointment</h3>' +
+    return (function(){var es=window.I18N&&I18N.getLang()==='es'; return '<h3 class="book-title">'+(es?'Confirma tu cita':'Confirm your appointment')+'</h3>';})() +
       '<p class="book-desc">Review the details and add any notes for your artist.</p>' +
       summary + authBlock +
       '<div class="field"><label for="bookNotes">Notes (optional)</label>' +
       '<textarea class="textarea" id="bookNotes" placeholder="Inspiration, allergies, or anything we should know…">' + esc(B.notes) + '</textarea></div>' +
       '<div class="book-actions"><button class="btn btn-ghost" onclick="B_back()">Back</button>' +
       '<button class="btn btn-gold" id="confirmBtn" onclick="B_confirm()">' +
-        (B.submitting ? 'Booking…' : (B.user ? 'Confirm appointment' : 'Confirm & create account')) +
+        (B.submitting ? 'Booking…' : (B.user ? ''+((window.I18N&&I18N.getLang()==='es')?'Confirmar cita':'Confirm appointment')+'' : 'Confirm & create account')) +
       '</button></div>';
   }
 

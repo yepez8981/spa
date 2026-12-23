@@ -202,7 +202,8 @@ function statCard(label, value, note, accent) {
 
 function formData(form) {
   var o = {};
-  new FormData(form).forEach(function (v, k) { o[k] = v; });
+  var fd = (typeof FormData !== 'undefined' && form instanceof FormData) ? form : new FormData(form);
+  fd.forEach(function (v, k) { o[k] = v; });
   return o;
 }
 
@@ -243,8 +244,9 @@ async function P_modal(opts) {
     btn.classList.add('is-loading');
     btn.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px;vertical-align:-2px"></span> Guardando...';
     try {
-      if (opts.onSubmit) await opts.onSubmit(new FormData(e.target), e.target);
-      else if (opts.onOk) await opts.onOk();
+      var formEl = e.target;
+      if (opts.onSubmit) await opts.onSubmit(formEl, new FormData(formEl));
+      else if (opts.onOk) await opts.onOk(formEl);
     } catch (err) {
       toast(err.message, 'error');
       btn.disabled = false;
@@ -286,7 +288,13 @@ async function getServiceList() {
 /* ---------------- Shell ---------------- */
 
 document.addEventListener('langchange', function(){
-  try{ NAVS = getNAVS(); renderNav(); setView(P.tab || 'overview', false); var t=document.getElementById('logoutBtn'); if(t) t.textContent = tr('Sign out','Salir'); var sl=document.getElementById('siteLink'); if(sl) sl.textContent = tr('Website','Sitio'); }catch(e){}
+  try{
+    NAVS = getNAVS();
+    renderNav();
+    var t=document.getElementById('logoutBtn'); if(t) t.textContent = tr('Sign out','Salir');
+    var sl=document.getElementById('siteLink'); if(sl) sl.textContent = tr('Website','Sitio');
+    go(P.tab || 'overview');
+  }catch(e){}
 });
 async function bootPanel() {
   if (!P.token) { location.replace('login.html'); return; }
@@ -1172,7 +1180,9 @@ async function AdminClients() {
 
     viewEl().innerHTML = '<div class="panel">' +
       '<div class="panel-head"><div><h3>Clientas / Membresías</h3>' +
-        '<div class="sub">' + list.length + ' clientas. ' + (P.role === 'admin' ? 'Puedes asignar o quitar membresías.' : 'Solo puedes verificar membresía y solicitar cambios al admin.') + '</div></div></div>' +
+        '<div class="sub">' + list.length + ' clientas. ' + (P.role === 'admin' ? 'Puedes agregar clientas y asignar o quitar membresías.' : 'Solo puedes verificar membresía y solicitar cambios al admin.') + '</div></div>' +
+        (P.role === 'admin' ? '<button class="btn btn-gold" onclick="P_openClient()">+ Add client</button>' : '') +
+      '</div>' +
       '<div class="table-wrap"><table class="tbl"><thead><tr>' +
         '<th>Clienta</th><th>Teléfono</th><th>Membresía</th><th>Citas</th><th>Última</th><th>Cuenta</th><th>Acciones</th>' +
       '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
@@ -1202,6 +1212,48 @@ async function P_resetClient(id) {
       '<p class="small muted" style="margin-bottom:10px">Comparte esta contraseña con la clienta. Se le pedirá cambiarla al iniciar sesión.</p>' +
       '<div class="codebox">' + esc(res.tempPassword) + '</div>');
   } catch (err) { P_handleErr(err); }
+}
+
+async function P_openClient() {
+  try {
+    var plans = [];
+    try { plans = await rpc('listPlans', P.token); } catch(e) { plans = []; }
+    var activePlans = (plans || []).filter(function(p){ return p.activo; });
+    var body =
+      '<div class="grid-2">' +
+        '<div class="field"><label>Full name / Nombre</label><input class="input" name="nombre" placeholder="Client name"></div>' +
+        '<div class="field"><label>Email</label><input class="input" type="email" name="email" placeholder="client@email.com"></div>' +
+      '</div>' +
+      '<div class="grid-2">' +
+        '<div class="field"><label>US phone</label><input class="input" name="telefono" placeholder="(305) 555-0199"></div>' +
+        '<div class="field"><label>Date of birth (optional)</label><input class="input" type="date" name="fecha_nacimiento"></div>' +
+      '</div>' +
+      '<div class="grid-2">' +
+        '<div class="field"><label>Temporary password</label><input class="input" name="password" placeholder="Min 6 characters"></div>' +
+        '<div class="field"><label>Plan (optional)</label><select class="select" name="plan_id"><option value="">No plan</option>' +
+          activePlans.map(function(p){ return '<option value="'+esc(p.id)+'">'+esc(p.nombre)+' - '+money(p.precio, P.settings.currency)+' / '+esc(p.duracion_dias)+' days</option>'; }).join('') +
+        '</select></div>' +
+      '</div>' +
+      '<p class="small muted">The client can sign in with this email and password. Phone must be a valid US number.</p>';
+
+    P_modal({
+      title: 'Add client',
+      body: body,
+      submit: 'Create client',
+      wide: true,
+      onSubmit: async function(formEl){
+        var d = formData(formEl);
+        if (!d.nombre || d.nombre.trim().length < 2) throw new Error('Name is required.');
+        if (!d.email) throw new Error('Email is required.');
+        if (!d.password || d.password.length < 6) throw new Error('Password must be at least 6 characters.');
+        await rpc('createClient', P.token, d);
+        P.cache.clients = null;
+        P_closeModal();
+        toast('Client created.', 'ok');
+        AdminClients();
+      }
+    });
+  } catch(err){ P_handleErr(err); }
 }
 
 async function P_assignPlan(clientId) {
